@@ -32,5 +32,6 @@ const Config = {
   SUBTITLE_MIN_MS: 1000,     // phụ đề hiện tối thiểu
   SUBTITLE_MAX_MS: 3000,     // phụ đề hiện tối đa
   SUBTITLE_MS_PER_CHAR: 45,  // cộng thêm theo độ dài chữ
+  SUBTITLE_EXTRA_MS: 1000,   // kéo dài thêm cho mọi phụ đề (cộng sau khi đã giới hạn min/max)
   SUBTITLE_FADE_MS: 600      // thời gian nhạt dần
 };
