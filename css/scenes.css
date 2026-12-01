@@ -2,6 +2,24 @@
    scenes.css  -  Giao diện của cảnh phòng (hình vẽ SVG).
    ============================================================ */
 
+/* ---------- Bảng màu vật thể ----------
+   Quy ước: khung cảnh (tường, phòng, cửa) KHÔNG màu; chỉ vật thể mới có màu.
+   Mọi vật thể thêm về sau hãy dùng/ thêm màu ở đây cho đồng bộ. */
+:root {
+  --wood-top: #d9a566;
+  --wood-front: #b98046;
+  --wood-leg: #9a6a3a;
+  --wood-leg-back: #7f5530;
+  --box-front: #8c3b3b;
+  --box-top: #a85353;
+  --box-side: #6e2b2b;
+  --gold: #e0b04a;
+  --keyhole: #3a2a14;
+  --letter: #f5ecd0;
+  --letter-flap: #fbf4de;
+  --seal: #b8322a;
+}
+
 /* Khung 16:9 ở giữa màn hình; phần thừa hai bên (nếu có) là nền trắng */
 .world {
   position: absolute;
@@ -49,3 +67,17 @@
 
 /* Rê chuột vào vùng đang nhấn được: nét viền đậm lên một chút */
 .art .hit.on:hover ~ .hl { stroke-width: 3px; }
+
+/* ---------- Tô màu vật thể ---------- */
+.art .c-wood-top      { fill: var(--wood-top); }
+.art .c-wood-front    { fill: var(--wood-front); }
+.art .c-wood-leg      { fill: var(--wood-leg); }
+.art .c-wood-leg-back { fill: var(--wood-leg-back); }
+.art .c-box-front     { fill: var(--box-front); }
+.art .c-box-top       { fill: var(--box-top); }
+.art .c-box-side      { fill: var(--box-side); }
+.art .c-gold          { fill: var(--gold); }
+.art .c-keyhole       { fill: var(--keyhole); }
+.art .c-paper         { fill: var(--letter); }
+.art .c-paper-flap    { fill: var(--letter-flap); }
+.art .c-seal          { fill: var(--seal); }
