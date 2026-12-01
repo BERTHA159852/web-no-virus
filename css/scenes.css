@@ -18,6 +18,19 @@
   --letter: #f5ecd0;
   --letter-flap: #fbf4de;
   --seal: #b8322a;
+
+  /* Nội thất hộp và các máy */
+  --tray: #7a5a3c;
+  --tray-in: #e9dcc3;
+  --metal: #c9ced3;
+  --screen: #1f2a2c;
+  --screen-text: #8fd18f;
+  --btn: #eceff1;
+  --btn-red: #c0392b;
+  --btn-ring: #8d949a;
+  --led: #ffb02e;
+  --cable: #3b3b3b;
+  --x-red: #d12b20;
 }
 
 /* Khung 16:9 ở giữa màn hình; phần thừa hai bên (nếu có) là nền trắng */
@@ -66,7 +79,8 @@
 }
 
 /* Rê chuột vào vùng đang nhấn được: nét viền đậm lên một chút */
-.art .hit.on:hover ~ .hl { stroke-width: 3px; }
+.art .hit.on:hover ~ .hl,
+.art .hit.on:hover ~ g .hl { stroke-width: 3px; }
 
 /* ---------- Tô màu vật thể ---------- */
 .art .c-wood-top      { fill: var(--wood-top); }
@@ -81,3 +95,60 @@
 .art .c-paper         { fill: var(--letter); }
 .art .c-paper-flap    { fill: var(--letter-flap); }
 .art .c-seal          { fill: var(--seal); }
+
+/* ---------- Nội thất hộp và các máy ---------- */
+.art .c-tray      { fill: var(--tray); }
+.art .c-tray-in   { fill: var(--tray-in); }
+.art .c-metal     { fill: var(--metal); }
+.art .c-screen    { fill: var(--screen); }
+.art .c-glare     { fill: rgba(255, 255, 255, 0.12); stroke: none; }
+.art .c-lamp      { fill: #f4f4f4; }
+.art .c-btn       { fill: var(--btn); }
+.art .c-btn-ring  { fill: var(--btn-ring); }
+.art .c-btn-red   { fill: var(--btn-red); }
+.art .c-flag      { fill: var(--btn-red); }
+.art .c-ink-fill  { fill: var(--ink); }
+/* Nét tô màu riêng (đặt SAU quy tắc .ns để ghi đè độ dày) */
+.art .c-x-red     { stroke: var(--x-red); stroke-width: 4px; }
+.art .c-cable     { stroke: var(--cable); stroke-width: 3px; }
+.art .c-glyph     { stroke: var(--ink); }
+
+/* Chữ trong hình SVG */
+.art text {
+  font-family: var(--font);
+  fill: var(--ink);
+  stroke: none;
+  pointer-events: none;
+  user-select: none;
+}
+.art .c-screen-text { fill: var(--screen-text); letter-spacing: 0.15em; }
+.art .c-led         { fill: var(--led); font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 0.1em; }
+.art .c-engrave     { fill: #5a6168; letter-spacing: 0.08em; }
+.art .c-btn-text    { fill: var(--ink); }
+
+/* ---------- Bức thư (lớp HTML phủ lên cảnh bàn) ---------- */
+.letter-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;                       /* dưới nút Back (10), lớp chặn (20) và phụ đề (30) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+.letter-overlay.show { opacity: 1; }
+.letter-paper {
+  width: min(34rem, 84vw);
+  max-height: 80vh;
+  overflow: auto;
+  padding: 2.2rem 2.6rem;
+  background: var(--letter);
+  border: 1.5px solid var(--ink);
+  line-height: 1.75;
+  font-size: 1.1rem;
+}
+.letter-paper p { margin: 0 0 1rem; }
+.letter-paper .letter-title { margin-bottom: 1.2rem; font-size: 1.2rem; }
+.letter-paper .letter-sign { margin: 1.4rem 0 0; text-align: right; font-style: italic; }

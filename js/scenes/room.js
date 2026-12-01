@@ -13,9 +13,16 @@
         v  (Back)
      room
 
+   Trên bàn (giai đoạn 3):
+     table --(bấm thư)---> reading --(Back)--> table  (thư biến mất, lộ chìa khóa)
+     table --(bấm chìa)--> chìa biến mất, hộp được mở khóa
+     table --(bấm hộp)---> hộp còn khóa: chỉ hiện phụ đề "đã bị khóa"
+                            hộp đã mở  : openingBox -> box (5 món nằm trong khay)
+     box   --(bấm món)---> item (góc nhìn chi tiết của món) --(Back)--> box
+     box   --(Back)------> closingBox -> table
+
    Mỗi bước chuyển đều khóa tương tác, và chỉ chạy được từ đúng trạng thái
    của nó, nên không thể kích hoạt một hoạt hình hai lần.
-   Giai đoạn 3 sẽ thêm hộp / thư / chìa khóa vào bước "table".
    ============================================================ */
 
 Scenes.register('room', {
@@ -26,19 +33,40 @@ Scenes.register('room', {
     this._timers = [];
     this._revealed = false;
     this._state = 'drawing';
+    this._letterRead = false;   // đã đọc thư (thư biến mất, lộ chìa khóa)
+    this._keyShown = false;     // chìa khóa đang nằm trên bàn
+    this._keyTaken = false;     // đã nhặt chìa => hộp được mở khóa
+    this._seen = {};            // món nào trong hộp đã bấm lần đầu (cho phụ đề EN)
+
+    // Bức thư luôn bằng tiếng Việt, kể cả ở tuyến EN
+    const L = I18N.vi.letter;
+    const paras = L.paragraphs.map((t) => '<p>' + t + '</p>').join('');
 
     stage.innerHTML =
       '<div class="world" id="world">' +
       '<svg id="art" class="art" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>' +
-      '</div>';
+      '</div>' +
+      '<div class="letter-overlay" id="letter" hidden>' +
+      '<div class="letter-paper">' +
+      '<p class="letter-title">' + L.title + '</p>' + paras +
+      '<p class="letter-sign">' + L.sign + '</p>' +
+      '</div></div>';
 
     const world = stage.querySelector('#world');
-    const svg = stage.querySelector('#art');
+    const svg = this._svg = stage.querySelector('#art');
+    this._letterEl = stage.querySelector('#letter');
     Camera.init(svg, Art.WALL_VIEW);
     const refs = this._refs = Art.build(svg);
+    const dev = this._dev = Devices.build(svg);
 
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
+    refs.boxHit.addEventListener('click', () => this._clickBox());
+    refs.letterHit.addEventListener('click', () => this._readLetter());
+    refs.keyHit.addEventListener('click', () => this._takeKey());
+    Devices.ORDER.forEach((name) => {
+      dev.items[name].hit.addEventListener('click', () => this._openItem(name));
+    });
 
     /* ----- Vẽ tường + cửa ----- */
     // Trong lúc đang vẽ, độ dày nét tính theo đơn vị thế giới để ra đúng 2px trên màn hình
@@ -68,6 +96,32 @@ Scenes.register('room', {
   _lock() { this._locks++; State.lock(); },
   _unlock() { if (this._locks > 0) { this._locks--; State.unlock(); } },
   _later(fn, ms) { this._timers.push(setTimeout(fn, ms)); },
+
+  // Cắt sang góc nhìn khác (không zoom): mờ đi -> đổi viewBox -> hiện lại
+  async _cut(view) {
+    const svg = this._svg;
+    svg.style.transition = 'opacity 150ms';
+    svg.style.opacity = '0';
+    await Draw.wait(170);
+    if (!this._alive) return;
+    Camera.set(view);
+    void svg.getBoundingClientRect();
+    svg.style.opacity = '1';
+    await Draw.wait(170);
+  },
+
+  // Bật/tắt vùng nhấn của những thứ đang nhìn thấy trên bàn
+  _setTableHits(on) {
+    const r = this._refs;
+    r.boxHit.classList.toggle('on', on);
+    r.letterHit.classList.toggle('on', on && !this._letterRead);
+    r.keyHit.classList.toggle('on', on && this._keyShown && !this._keyTaken);
+  },
+
+  // Bật/tắt vùng nhấn của 5 món trong khay
+  _setItemHits(on) {
+    Devices.ORDER.forEach((n) => this._dev.items[n].hit.classList.toggle('on', on));
+  },
 
   /* ---------- Click cửa: mở cửa rồi zoom vào phòng ---------- */
   async _openDoor() {
@@ -119,6 +173,7 @@ Scenes.register('room', {
 
     this._state = 'table';
     UI.setBack(() => this._closeTable());   // Back / Esc: lùi ra khỏi bàn
+    this._setTableHits(true);               // hộp, thư (và chìa nếu có) nhận click
     this._unlock();
   },
 
@@ -128,6 +183,7 @@ Scenes.register('room', {
     const refs = this._refs;
     this._state = 'zoomingRoom';
     UI.setBack(null);
+    this._setTableHits(false);
     this._lock();
 
     await Camera.to(Art.ROOM_VIEW, 900);
@@ -135,6 +191,143 @@ Scenes.register('room', {
 
     this._state = 'room';
     refs.tableHit.classList.add('on');
+    this._unlock();
+  },
+
+  /* ============================================================
+     TRÊN BÀN
+     ============================================================ */
+
+  /* ---------- Bức thư ---------- */
+  _readLetter() {
+    if (this._state !== 'table' || State.isLocked()) return;
+    this._state = 'reading';
+    this._setTableHits(false);
+    UI.setBack(() => this._closeLetter());   // Back / Esc: gấp thư lại
+
+    const el = this._letterEl;
+    el.hidden = false;
+    void el.offsetWidth;                     // ép trình duyệt cập nhật để hiệu ứng mờ chạy
+    el.classList.add('show');
+
+    // Tuyến EN: khóa mọi tương tác 0,5 giây, rồi hiện phụ đề "WTF is this language".
+    // (Phụ đề EN tự khóa tiếp trong lúc hiện; ta chỉ nhả khóa 0,5s SAU KHI phụ đề đã giữ khóa.)
+    if (State.lang === 'en') {
+      this._lock();
+      this._later(() => {
+        UI.subtitle(I18N.en.sub.letterLang);
+        this._unlock();
+      }, 500);
+    }
+  },
+
+  _closeLetter() {
+    if (this._state !== 'reading') return;
+    this._state = 'table';
+    this._letterRead = true;
+    this._keyShown = true;
+
+    // Thư biến mất, để lộ chiếc chìa khóa nằm bên dưới
+    const el = this._letterEl;
+    el.classList.remove('show');
+    this._later(() => { el.hidden = true; }, 260);
+    this._refs.letterG.style.display = 'none';
+    this._refs.keyG.style.display = '';
+
+    UI.setBack(() => this._closeTable());
+    this._setTableHits(true);
+    if (State.lang === 'en') UI.subtitle(I18N.en.sub.keyFound);
+  },
+
+  /* ---------- Chìa khóa ---------- */
+  _takeKey() {
+    if (this._state !== 'table' || State.isLocked() || !this._keyShown || this._keyTaken) return;
+    const refs = this._refs;
+    this._keyTaken = true;                   // chiếc hộp từ giờ không còn bị khóa
+    refs.keyHit.classList.remove('on');
+    refs.keyG.style.transition = 'opacity 250ms';
+    refs.keyG.style.opacity = '0';
+    this._later(() => { refs.keyG.style.display = 'none'; }, 270);
+  },
+
+  /* ---------- Chiếc hộp ---------- */
+  _clickBox() {
+    if (this._state !== 'table' || State.isLocked()) return;
+    if (!this._keyTaken) {
+      UI.subtitle(State.lang === 'en' ? I18N.en.sub.boxLocked : I18N.vi.sub.boxLocked);
+      return;
+    }
+    this._openBox();
+  },
+
+  // Zoom sát chiếc hộp, rồi cắt sang cảnh bên trong hộp
+  async _openBox() {
+    this._state = 'openingBox';
+    this._setTableHits(false);
+    this._lock();
+
+    await Camera.to(Art.BOX_VIEW, 500);
+    if (!this._alive) return;
+    await this._cut(this._dev.interiorView);
+    if (!this._alive) return;
+
+    this._state = 'box';
+    this._setItemHits(true);
+    UI.setBack(() => this._closeBox());
+    this._unlock();
+  },
+
+  // Back từ trong hộp: cắt về cảnh zoom hộp rồi lùi ra góc nhìn bàn
+  async _closeBox() {
+    if (this._state !== 'box') return;
+    this._state = 'closingBox';
+    this._setItemHits(false);
+    this._lock();
+
+    await this._cut(Art.BOX_VIEW);
+    if (!this._alive) return;
+    await Camera.to(Art.TABLE_VIEW, 500);
+    if (!this._alive) return;
+
+    this._state = 'table';
+    UI.setBack(() => this._closeTable());
+    this._setTableHits(true);
+    this._unlock();
+  },
+
+  /* ---------- Từng món trong hộp ---------- */
+  async _openItem(name) {
+    if (this._state !== 'box' || State.isLocked()) return;
+    this._state = 'item';
+    this._item = name;
+    this._setItemHits(false);
+    this._lock();
+
+    await this._cut(this._dev.items[name].view);
+    if (!this._alive) return;
+
+    UI.setBack(() => this._closeItem());
+    this._unlock();
+
+    // Tuyến EN: phụ đề chỉ hiện ở LẦN ĐẦU bấm vào món đó
+    if (State.lang === 'en' && !this._seen[name]) {
+      this._seen[name] = true;
+      UI.subtitle(I18N.en.sub.item[name]);
+    }
+  },
+
+  async _closeItem() {
+    if (this._state !== 'item') return;
+    this._state = 'closingItem';
+    this._lock();
+
+    await this._cut(this._dev.interiorView);
+    if (!this._alive) return;
+
+    this._state = 'box';
+    this._item = null;
+    this._setItemHits(true);
+    UI.setBack(() => this._closeBox());
     this._unlock();
   }
 });

@@ -23,6 +23,7 @@ const Art = {
   WALL_VIEW: { x: 0, y: 0, w: 1600, h: 900 },
   ROOM_VIEW: { x: 800 - 1600 / 6, y: 420, w: 1600 / 3, h: 300 },
   TABLE_VIEW: null,   // tính ngay bên dưới
+  BOX_VIEW: null,     // tính ngay bên dưới
 
   build(svg) {
 
@@ -76,25 +77,48 @@ const Art = {
     t([[515, 610], [515, 770], [540, 770], [540, 610]], 'c-wood-leg');
     t([[1060, 610], [1060, 770], [1085, 770], [1085, 610]], 'c-wood-leg');
 
-    // Chiếc hộp (mặt trước, mặt trên, mặt bên), nắp hộp, ổ khóa
-    t([[650, 495], [810, 495], [810, 565], [650, 565], [650, 495]], 'c-box-front');
-    t([[650, 495], [675, 472], [835, 472], [810, 495]], 'c-box-top');
-    t([[810, 495], [835, 472], [835, 542], [810, 565]], 'c-box-side');
-    t([[650, 512], [810, 512], [835, 489]]);
-    t([[722, 505], [738, 505], [738, 527], [722, 527], [722, 505]], 'c-gold');
+    // Đường viền chữ nhật (dùng cho vùng nhấn)
+    const rectD = (p1, p2) => 'M' + p1[0] + ' ' + p1[1] + 'H' + p2[0] + 'V' + p2[1] + 'H' + p1[0] + 'Z';
+
+    // Chiếc hộp: nhóm riêng (vùng nhấn đặt đầu). Chỉ nhận click khi đang ở cảnh bàn
+    const boxG = Draw.el('g', { 'class': 'box' }, room);
+    const boxHit = Draw.el('path', { d: rectD(this.R(640, 462), this.R(845, 575)), 'class': 'hit' }, boxG);
+    const tb = (pts, color) => rpClass(pts, boxG, 'hl' + (color ? ' ' + color : ''));
+    tb([[650, 495], [810, 495], [810, 565], [650, 565], [650, 495]], 'c-box-front');
+    tb([[650, 495], [675, 472], [835, 472], [810, 495]], 'c-box-top');
+    tb([[810, 495], [835, 472], [835, 542], [810, 565]], 'c-box-side');
+    tb([[650, 512], [810, 512], [835, 489]]);
+    tb([[722, 505], [738, 505], [738, 527], [722, 527], [722, 505]], 'c-gold');
     const keyhole = this.R(730, 514);
-    Draw.path(tableG, Draw.circle(keyhole[0], keyhole[1], 0.9), 'ns hl c-keyhole');
-    t([[730, 517], [730, 523]]);
+    Draw.path(boxG, Draw.circle(keyhole[0], keyhole[1], 0.9), 'ns hl c-keyhole');
+    tb([[730, 517], [730, 523]]);
+
+    // Chiếc chìa khóa: nằm DƯỚI bức thư, ẩn cho tới khi thư được đọc xong
+    const keyG = Draw.el('g', { 'class': 'key', style: 'display:none' }, room);
+    const keyHit = Draw.el('path', { d: rectD(this.R(915, 528), this.R(1022, 570)), 'class': 'hit' }, keyG);
+    const tk = (pts, color) => rpClass(pts, keyG, 'hl' + (color ? ' ' + color : ''));
+    const bow = this.R(936, 549);
+    Draw.path(keyG, Draw.circle(bow[0], bow[1], 3.2), 'ns hl c-gold');
+    tk([[946, 547], [1012, 547], [1012, 551], [946, 551], [946, 547]], 'c-gold');
+    tk([[990, 551], [990, 560], [996, 560], [996, 551]], 'c-gold');
+    tk([[1002, 551], [1002, 558], [1008, 558], [1008, 551]], 'c-gold');
 
     // Bức thư nằm trên mặt bàn (phong bì nhìn từ trên xuống) + con dấu sáp
-    t([[900, 560], [1010, 560], [1034, 535], [924, 535], [900, 560]], 'c-paper');
-    t([[924, 535], [979, 551], [1034, 535]], 'c-paper-flap');
+    const letterG = Draw.el('g', { 'class': 'letter-art' }, room);
+    const letterHit = Draw.el('path', { d: rectD(this.R(895, 530), this.R(1040, 565)), 'class': 'hit' }, letterG);
+    const tl = (pts, color) => rpClass(pts, letterG, 'hl' + (color ? ' ' + color : ''));
+    tl([[900, 560], [1010, 560], [1034, 535], [924, 535], [900, 560]], 'c-paper');
+    tl([[924, 535], [979, 551], [1034, 535]], 'c-paper-flap');
     const seal = this.R(979, 549);
-    Draw.path(tableG, Draw.circle(seal[0], seal[1], 1.3), 'ns hl c-seal');
+    Draw.path(letterG, Draw.circle(seal[0], seal[1], 1.3), 'ns hl c-seal');
 
     // Góc nhìn zoom vào bàn: vùng (480,380)-(1120,740) trong tọa độ phòng
     const tv = this.R(480, 380);
     this.TABLE_VIEW = { x: tv[0], y: tv[1], w: 640 * this.S, h: 360 * this.S };
+
+    // Góc nhìn zoom sát chiếc hộp (trước khi cắt sang cảnh bên trong hộp)
+    const bv = this.R(627, 453.3);
+    this.BOX_VIEW = { x: bv[0], y: bv[1], w: 230 * this.S, h: 129.375 * this.S };
 
     /* ============================================================
        LỚP TƯỜNG + CỬA
@@ -139,7 +163,13 @@ const Art = {
       doorHit: doorHit,
       leaf: leaf,
       room: room,
-      tableHit: tableHit
+      tableHit: tableHit,
+      boxHit: boxHit,
+      boxG: boxG,
+      keyHit: keyHit,
+      keyG: keyG,
+      letterHit: letterHit,
+      letterG: letterG
     };
   }
 };
