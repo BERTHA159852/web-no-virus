@@ -1,0 +1,22 @@
+/* ============================================================
+   i18n-en.js  -  Toàn bộ chữ của tuyến tiếng Anh.
+   ============================================================ */
+
+window.I18N = window.I18N || {};
+
+I18N.en = {
+
+  // Màn nhập mã truy cập. Luôn hiển thị bằng tiếng Anh,
+  // vì người bấm chọn EN là người chỉ hiểu tiếng Anh.
+  gate: {
+    label: 'Enter access code',
+    ok: 'OK',
+    wrong: 'Wrong code.'
+  },
+
+  // Phụ đề (các câu còn lại sẽ được thêm ở giai đoạn 9)
+  sub: {
+    intro: 'Where am I, and who am I?',
+    uselessWhy: "It's such a useless button, why am I wasting my time on it?"
+  }
+};
