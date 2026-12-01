@@ -45,7 +45,7 @@ const UI = {
   },
 
   /* ---------- Phụ đề ----------
-     Hiện trong 1-3 giây tùy độ dài chữ, rồi nhạt dần.
+     Hiện trong 2-4 giây tùy độ dài chữ (đã gồm 1 giây kéo dài thêm), rồi nhạt dần.
      opts.lock: có khóa mọi tương tác (kể cả Back) trong lúc hiện không.
                 Mặc định: khóa ở tuyến EN, không khóa ở tuyến VI. */
   subtitle(text, opts) {
@@ -66,7 +66,7 @@ const UI = {
       this._subLocked = true;
     }
 
-    const hold = Math.min(
+    const hold = Config.SUBTITLE_EXTRA_MS + Math.min(
       Config.SUBTITLE_MAX_MS,
       Math.max(Config.SUBTITLE_MIN_MS, 700 + text.length * Config.SUBTITLE_MS_PER_CHAR)
     );
