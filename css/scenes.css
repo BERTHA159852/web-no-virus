@@ -1,0 +1,51 @@
+/* ============================================================
+   scenes.css  -  Giao diện của cảnh phòng (hình vẽ SVG).
+   ============================================================ */
+
+/* Khung 16:9 ở giữa màn hình; phần thừa hai bên (nếu có) là nền trắng */
+.world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Mặc định mọi nét đều chỉ để nhìn, không nhận click */
+.art path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Nét đã vẽ xong: dày cố định 2px dù zoom thế nào */
+.art .ns {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2px;
+}
+
+/* Thân cánh cửa tô trắng để che căn phòng phía sau khi cửa còn đóng */
+.art .leaf-body { fill: var(--paper); }
+
+/* Vùng nhấn: vô hình, chỉ nhận click khi được bật (class "on") */
+.art .hit {
+  fill: transparent;
+  stroke: none;
+}
+.art .hit.on {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* Rê chuột vào vùng đang nhấn được: nét viền đậm lên một chút */
+.art .hit.on:hover ~ .hl { stroke-width: 3px; }
