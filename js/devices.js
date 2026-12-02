@@ -114,8 +114,8 @@ const Devices = {
     const drawPress = (gg) => {
       rect(gg, 0, 0, 300, 340, 'c-metal');
       rect(gg, 40, 30, 220, 90, 'c-screen');
-      // VI bắt đầu từ 00, EN bắt đầu từ 49 (giai đoạn 7 sẽ làm cho số đếm chạy)
-      const digits = text(gg, 150, 100, State.lang === 'en' ? '49' : '00', 64, 'c-led');
+      // VI bắt đầu từ 00, EN bắt đầu từ 48 (giai đoạn 7 sẽ làm cho số đếm chạy)
+      const digits = text(gg, 150, 100, State.lang === 'en' ? '48' : '00', 64, 'c-led');
       text(gg, 150, 160, 'Useless button', 20, 'c-engrave');
       circ(gg, 150, 250, 56, 'c-btn-ring');
       const button = circ(gg, 150, 250, 44, 'c-btn-red');

@@ -16,7 +16,8 @@ const MineUI = {
   OX: 40, OY: 40,      // góc trên trái của lưới trên màn hình
 
   // parts = Devices...items.mine.parts: { screen, buttons: {reset, flag, open}, grid }
-  create(parts) {
+  // onWin: hàm gọi khi thắng (room.js dùng để tự thoát về hộp)
+  create(parts, onWin) {
     const CELL = this.CELL, OX = this.OX, OY = this.OY;
     const M = Minesweeper;
     const grid = parts.grid, btn = parts.buttons;
@@ -122,6 +123,7 @@ const MineUI = {
         const list = I18N[State.lang === 'en' ? 'en' : 'vi'].sub.easy;
         UI.subtitle(list[Math.floor(Math.random() * list.length)]);
       }
+      if (onWin) S.timers.push(setTimeout(onWin, 900));   // chờ 0,9s rồi thoát giao diện
     };
 
     // Kết quả của reveal/chord

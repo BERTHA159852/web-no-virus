@@ -146,6 +146,9 @@ html, body {
   font-size: 1.2rem;
   line-height: 1.5;
   color: var(--ink);
+  background: var(--paper);      /* nền giấy phía sau chữ: đọc được trên cảnh tối */
+  border: 1.5px solid var(--ink);
+  padding: 0.35em 0.9em;
   opacity: 0;
   transition-property: opacity;
   transition-timing-function: ease;

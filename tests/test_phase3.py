@@ -159,7 +159,7 @@ with sync_playwright() as p:
     page.screenshot(path="/tmp/p3_en_button.png")
     page.keyboard.press("Escape"); wait_state(page, "box"); wait_free(page)
     click_el(page, ".item-button .hit"); wait_state(page, "item"); wait_free(page)
-    check("EN: thiết bị nút bấm bắt đầu từ 49", page.evaluate("document.querySelector('.detail-button .c-led').textContent") == "49")
+    check("EN: thiết bị nút bấm bắt đầu từ 49", page.evaluate("document.querySelector('.detail-button .c-led').textContent") == "48")
     check("EN: không có lỗi JavaScript/console", len(errors) == 0, "; ".join(errors))
     ctx.close()
 

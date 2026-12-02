@@ -58,7 +58,9 @@ Scenes.register('room', {
     Camera.init(svg, Art.WALL_VIEW);
     const refs = this._refs = Art.build(svg);
     const dev = this._dev = Devices.build(svg);
-    this._mine = MineUI.create(dev.items.mine.parts);   // máy dò mìn (giai đoạn 4)
+    this._mine = MineUI.create(dev.items.mine.parts, () => {
+      if (this._state === 'item' && this._item === 'mine') this._closeItem();   // thắng: tự thoát
+    });   // máy dò mìn (giai đoạn 4)
 
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());

@@ -9,10 +9,11 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 
 - Giai đoạn 0 (chốt đặc tả), 1 (khung, màn bắt đầu, nhập mã, phụ đề) và 2 (cảnh vẽ nét, cửa, phòng, bàn) đã xong và được người dùng duyệt.
 - Giai đoạn 3 (hộp, thư, chìa khóa, nội thất hộp 5 món) đã code xong, qua kiểm thử tự động.
-- **Giai đoạn 4 (dò mìn) đã code xong và qua kiểm thử tự động; cả giai đoạn 3 và 4 CHƯA được người dùng duyệt bằng mắt.**
+- **Giai đoạn 4 (dò mìn) đã code xong và qua kiểm thử tự động; cả giai đoạn 3 và 4 CHƯA được người dùng duyệt bằng mắt.** Sau phản hồi: phụ đề có nền giấy + viền (đọc được trên cảnh tối); thắng dò mìn thì tự thoát về hộp sau 0,9s.
 - Đã làm thêm theo yêu cầu: tô màu bàn/hộp/thư, phụ đề +1 giây, chân bàn sau chạm sàn thấp hơn chân tường.
-- Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 46 (trình duyệt), `test_minesweeper_logic.js` 22 (Node, logic thuần), đều đạt.
+- Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 43 (trình duyệt), `test_minesweeper_logic.js` 22 (Node, logic thuần), đều đạt.
 - **Việc tiếp theo: giai đoạn 5 (Sudoku)** sau khi người dùng duyệt giai đoạn 3-4.
+- Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
 - Chưa làm: video, Sudoku, Nonogram, nút vô dụng (đếm số), X đỏ -> O xanh, tuyến EN đầy đủ, âm thanh. Máy Sudoku, Nonogram, video, nút vô dụng mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được). Dò mìn đã chơi được.
 
 ## 2. Công nghệ và cách chạy
