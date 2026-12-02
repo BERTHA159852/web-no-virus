@@ -61,6 +61,9 @@ Scenes.register('room', {
     this._mine = MineUI.create(dev.items.mine.parts, () => {
       if (this._state === 'item' && this._item === 'mine') this._closeItem();   // thắng: tự thoát
     });   // máy dò mìn (giai đoạn 4)
+    this._sudoku = SudokuUI.create(dev.items.sudoku.parts, () => {
+      if (this._state === 'item' && this._item === 'sudoku') this._closeItem();   // thắng: tự thoát
+    }, () => this._state === 'item' && this._item === 'sudoku');                   // máy Sudoku (giai đoạn 5)
 
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
@@ -93,6 +96,7 @@ Scenes.register('room', {
     Draw.cancelAll();
     this._timers.forEach(clearTimeout);
     if (this._mine) this._mine.dispose();
+    if (this._sudoku) this._sudoku.dispose();
     while (this._locks > 0) this._unlock();
   },
 
@@ -308,6 +312,7 @@ Scenes.register('room', {
     this._lock();
 
     if (name === 'mine') this._mine.ensure();   // lần đầu: tạo bảng dò mìn
+    if (name === 'sudoku') this._sudoku.ensure();   // lần đầu: tạo đề Sudoku
     await this._cut(this._dev.items[name].view);
     if (!this._alive) return;
 
