@@ -8,11 +8,12 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 ## 1. Trạng thái
 
 - Giai đoạn 0 (chốt đặc tả), 1 (khung, màn bắt đầu, nhập mã, phụ đề) và 2 (cảnh vẽ nét, cửa, phòng, bàn) đã xong và được người dùng duyệt.
-- **Giai đoạn 3 (hộp, thư, chìa khóa, nội thất hộp 5 món) đã code xong và qua kiểm thử tự động; CHƯA được người dùng duyệt bằng mắt.**
+- Giai đoạn 3 (hộp, thư, chìa khóa, nội thất hộp 5 món) đã code xong, qua kiểm thử tự động.
+- **Giai đoạn 4 (dò mìn) đã code xong và qua kiểm thử tự động; cả giai đoạn 3 và 4 CHƯA được người dùng duyệt bằng mắt.**
 - Đã làm thêm theo yêu cầu: tô màu bàn/hộp/thư, phụ đề +1 giây, chân bàn sau chạm sàn thấp hơn chân tường.
-- Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63 phép kiểm tra, đều đạt.
-- **Việc tiếp theo: giai đoạn 4 (dò mìn)** sau khi người dùng duyệt giai đoạn 3.
-- Chưa làm: video, dò mìn, Sudoku, Nonogram, nút vô dụng (đếm số), tuyến EN đầy đủ, âm thanh. Các máy mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được).
+- Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 46 (trình duyệt), `test_minesweeper_logic.js` 22 (Node, logic thuần), đều đạt.
+- **Việc tiếp theo: giai đoạn 5 (Sudoku)** sau khi người dùng duyệt giai đoạn 3-4.
+- Chưa làm: video, Sudoku, Nonogram, nút vô dụng (đếm số), X đỏ -> O xanh, tuyến EN đầy đủ, âm thanh. Máy Sudoku, Nonogram, video, nút vô dụng mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được). Dò mìn đã chơi được.
 
 ## 2. Công nghệ và cách chạy
 
@@ -28,28 +29,31 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 index.html
 css/  base.css  scenes.css
 js/   config.js  state.js  i18n-vi.js  i18n-en.js  ui.js  draw.js  art.js  devices.js
+      games/minesweeper.js  games/minesweeper-ui.js
       scenes/start.js  scenes/room.js
       main.js
 assets/ video/ audio/   (để trống, có .gitkeep)
 docs/cmsn.docx          (spec gốc)
-tests/ test_phase1.py  test_phase2.py  test_phase3.py
+tests/ test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_minesweeper_logic.js
 ```
 
 Thứ tự nạp (quan trọng, file sau dùng thứ của file trước):
-`config → state → i18n-vi → i18n-en → ui → draw → art → devices → scenes/start → scenes/room → main`.
+`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → scenes/start → scenes/room → main`.
 File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 4. Các đối tượng toàn cục (API)
 
 - **Config** (`config.js`): `EN_ACCESS_CODE` (hiện là mã tạm `'Mama49'`, CẦN ĐỔI), `CODE_MAX_LENGTH: 8`, `MORE_INFO_URL: ''` (bổ sung sau), `FADE_MS: 300`, `SUBTITLE_MIN_MS: 1000`, `SUBTITLE_MAX_MS: 3000`, `SUBTITLE_MS_PER_CHAR: 45`, `SUBTITLE_EXTRA_MS: 1000`, `SUBTITLE_FADE_MS: 600`. Có comment cà khịa dành cho người đọc mã nguồn.
-- **State** (`state.js`): `lang` ('vi'|'en'), `enUnlocked`, `lock()`, `unlock()`, `isLocked()`. Khóa tương tác là bộ đếm; còn khóa nào thì lớp `#blocker` (trong suốt) chặn mọi click.
-- **I18N** (`i18n-vi.js`, `i18n-en.js`): `I18N.vi` có `mobileBlock`, `letter` (title, paragraphs[], sign; NỘI DUNG TẠM), `sub.boxLocked`, `sub.uselessJam`. `I18N.en` có `gate`, `sub.intro`, `sub.boxLocked`, `sub.letterLang`, `sub.keyFound`, `sub.item.{video,mine,sudoku,nono,button}`, `sub.uselessWhy`. Phụ đề VI luôn nằm trong ngoặc đơn.
+- **State** (`state.js`): `lang` ('vi'|'en'), `enUnlocked`, `solved` ({mine, sudoku, nono}: đặt true khi giải xong; giai đoạn 7 dùng để đổi X đỏ thành O xanh), `lock()`, `unlock()`, `isLocked()`. Khóa tương tác là bộ đếm; còn khóa nào thì lớp `#blocker` (trong suốt) chặn mọi click.
+- **I18N** (`i18n-vi.js`, `i18n-en.js`): `I18N.vi` có `mobileBlock`, `letter` (title, paragraphs[], sign; NỘI DUNG TẠM), `sub.boxLocked`, `sub.easy` (3 câu 'game dễ'), `sub.uselessJam`. `I18N.en` có `gate`, `sub.intro`, `sub.boxLocked`, `sub.easy`, `sub.letterLang`, `sub.keyFound`, `sub.item.{video,mine,sudoku,nono,button}`, `sub.uselessWhy`. Phụ đề VI luôn nằm trong ngoặc đơn.
 - **UI** (`ui.js`): `isMobileDevice()`, `subtitle(text, {lock})`, `setBack(fn|null)`, `init()`. Phụ đề: hiện `SUBTITLE_EXTRA_MS + clamp(700 + ký_tự*45, min, max)` ms rồi nhạt dần; mặc định khóa tương tác ở tuyến EN, không khóa ở VI. `_triggerBack` bị bỏ qua khi đang khóa. Esc gọi cùng handler với nút Back.
 - **Scenes** (`ui.js`): `register(name, {enter(stage, ctx), exit()})`, `go(name, ctx)` (mờ dần, khóa trong lúc chuyển, bỏ qua lệnh thứ hai khi đang bận).
 - **Draw** (`draw.js`): `el`, `path`, `rng(seed)`, `wobble(points, amp, rand)`, `circle`, `drawIn(paths)`, `finishDraw(paths)`, `tween(ms, fn, ease)`, `wait`, `cancelAll()`.
 - **Camera** (`draw.js`): `init(svg, vb)`, `set(vb)`, `to(target, ms, onUpdate)`. Camera chính là `viewBox` của SVG.
 - **Art** (`art.js`): `build(svg)` dựng tường/cửa/phòng/bàn, trả về `{svg, wall, wallPaths, doorHit, leaf, room, tableHit, boxHit, boxG, keyHit, keyG, letterHit, letterG}`. Góc nhìn: `WALL_VIEW`, `ROOM_VIEW`, `TABLE_VIEW`, `BOX_VIEW` (zoom sát hộp).
-- **Devices** (`devices.js`): `build(svg)` dựng cảnh nội thất hộp + 5 cảnh chi tiết ở vùng tọa độ xa phòng (nội thất bắt đầu x=3200; chi tiết x=4900+i*1700, `Devices.ORDER` = video, mine, sudoku, nono, button). Trả về `{interior, interiorView, items:{tên:{hit, view, parts, box}}}`. `parts` là chỗ gắn logic cho giai đoạn sau: video `{lamps:[{cx,cy,lamp,x1,x2}]}` (3 dấu X đỏ), console `{screen, buttons}` (mine: reset/flag/open; nono: reset/black/cross; sudoku: reset + nums[0..9]), button `{digits, button}` (số hiển thị; VI '00', EN '49'). `box` là khung của máy trong cảnh chi tiết (tọa độ thế giới) để đặt lớp HTML của game lên nếu cần. Chữ tạm trên màn hình (MINESWEEPER...) sẽ được thay bằng game.
+- **Devices** (`devices.js`): `build(svg)` dựng cảnh nội thất hộp + 5 cảnh chi tiết ở vùng tọa độ xa phòng (nội thất bắt đầu x=3200; chi tiết x=4900+i*1700, `Devices.ORDER` = video, mine, sudoku, nono, button). Trả về `{interior, interiorView, items:{tên:{hit, view, parts, box}}}`. `parts` là chỗ gắn logic cho giai đoạn sau: video `{lamps:[{cx,cy,lamp,x1,x2}]}` (3 dấu X đỏ), console `{screen, buttons}` (mine: reset/flag/open; nono: reset/black/cross; sudoku: reset + nums[0..9]), button `{digits, button}` (số hiển thị; VI '00', EN '49'). `box` là khung của máy trong cảnh chi tiết (tọa độ thế giới) để đặt lớp HTML của game lên nếu cần. Chữ tạm trên màn hình (SUDOKU, NONOGRAM) sẽ được thay bằng game.
+  Máy game (giai đoạn 4 thiết kế lại): thân 520x400 (cảnh chi tiết phóng 2,1 lần), màn hình VUÔNG 340x340 ở (30,30), cột nút bên phải (tâm x=450). `parts.grid` là nhóm `<g class="game-grid">` TRỐNG nằm trên màn hình (chỉ máy mine có, và chỉ ở cảnh chi tiết); Sudoku/Nonogram làm tương tự: vẽ game bằng SVG vào nhóm này (tọa độ máy, màn hình từ (30,30) đến (370,370)). `drawConsole(g, kind, detail)` nhận cờ `detail`.
+- **Game dò mìn**: `Minesweeper` (`games/minesweeper.js`, logic thuần, chạy được cả bằng Node): `generate()` -> `{mines, counts, start, attempts}`, `isSolvable()`, `Game` (`reveal`, `toggleFlag`, `chord`, `won`; `flagsPlaced` đếm tổng lần cắm cờ). `MineUI.create(parts)` (`games/minesweeper-ui.js`) dựng lưới SVG và gắn chuột/nút; trả về `{state, paint, ensure, dispose}`; room.js tạo nó khi vào phòng, gọi `ensure()` (tạo bảng lần đầu) khi mở máy mine, gọi `dispose()` ở `exit()`. Mẫu để làm Sudoku/Nonogram theo.
 
 ## 5. Quy ước kỹ thuật quan trọng
 
@@ -97,6 +101,16 @@ File mới phải được thêm vào `index.html` đúng vị trí.
   - Giải xong dò mìn/Nonogram mà không đánh dấu bom/X thì hiện phụ đề ngẫu nhiên: VI "(Game là dễ)" / "(Trò trẻ con)" / "(Trò vặt vãnh)"; EN "This game so easy" / "Good game" / "Not really hard".
   - Sudoku có nút bút chì hiển thị số ứng viên: tuyến VI mặc định tắt, giải xong mà không bật thì hiện phụ đề; tuyến EN mặc định bật, tắt đi thì reset màn chơi ngay.
 
+### Dò mìn (giai đoạn 4, theo yêu cầu người dùng)
+- 16x16, 40 mìn, đảm bảo no-guess: bộ giải dùng 2 quy tắc (đủ cờ/đủ mìn, và so sánh tập con hai số), bảng nào bộ giải không giải hết thì bỏ và tạo lại (trung bình ~1,7 lần thử, chậm nhất ~11 ms). Ô `start` là ô "0" (8 ô quanh không có mìn) nên bấm vào luôn mở ra một vùng.
+- Trước lần bấm đầu: chỉ ô có dấu X xanh nhận click; mọi ô khác (kể cả cắm cờ) không phản ứng.
+- Chuột: trái mở, phải cắm/gỡ cờ, bấm cả hai trên số đã đủ cờ = chord (mở mọi ô chưa mở quanh nó, cờ sai thì nổ). Nút cờ nhấn xuống: trái/phải đổi công dụng (chord vẫn là cả hai); nút "mở ô" hoặc bấm lại nút cờ thì nhả lên.
+- Thua (bấm/chord trúng mìn): màn hình đỏ 0,7s (khóa tương tác) rồi TỰ RESET (tính như một lần reset). Cắm cờ sai không tính lỗi.
+- Reset: VI giữ nguyên bảng (cùng mìn, cùng ô start); EN tạo bảng mới. Reset cũng nhả nút cờ.
+- Thắng: mọi ô an toàn đã mở; mìn hiện cờ (chỉ để nhìn); `State.solved.mine = true`. VI: máy khóa hẳn (kể cả reset). EN: lưới/nút cờ/nút mở khóa, nút reset vẫn dùng để chơi màn mới.
+- Phụ đề "game dễ" (ngẫu nhiên 1/3): chỉ xét ở LẦN THẮNG ĐẦU; điều kiện: chưa từng cắm cờ trong ván đó (cắm rồi gỡ vẫn tính là đã dùng); ở VI thêm: chưa reset lần nào (kể cả tự reset khi thua). Thắng lần sau (EN) không bao giờ có phụ đề, thắng lại không ảnh hưởng máy video.
+- Ván giữ nguyên khi Back ra rồi vào lại; tải lại trang thì mất hết.
+
 ## 7. Giả định của Claude, CHƯA được xác nhận (hỏi lại nếu cần)
 
 - Back chỉ có ở cảnh bàn và các cảnh con của nó (thư, hộp, từng món) và ô nhập mã, không có ở cảnh tường/phòng.
@@ -104,14 +118,15 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 - Video EN rè và hỏng sau khoảng 4 giây phát.
 - Kế hoạch ban đầu của Claude giả định màn VI cố định theo spec gốc, nhưng ghi chú dự án (mục 6) nói ngẫu nhiên cả hai tuyến. Cần xác nhận khi làm giai đoạn 4-6.
 - Giai đoạn 3: bức thư VI là nội dung TẠM; VI không có phụ đề khi lộ chìa khóa hay bấm chìa (spec chỉ có phụ đề này ở EN); sau khi mở khóa hộp không có hiệu ứng riêng (ổ khóa trên hộp vẫn vẽ nguyên); mở hộp là "cắt" sang cảnh bên trong chứ không có hoạt hình nắp mở; xuống cảnh chi tiết từng món cũng là "cắt" (mờ rồi hiện), không zoom.
+- Giai đoạn 4: "no-flag" hiểu là không cắm cờ lần nào trong ván thắng; thua = tự reset (VI cùng bảng, EN bảng mới); sau khi thắng ở EN, lưới khóa nhưng reset còn dùng được; sửa nhỏ giai đoạn 3: lớp thư không chặn click khi đang mờ dần.
 - Spec ghi nút vô dụng ở VI kẹt ở 20 và camera lùi ra, trong khi mục 6 ghi "thoát trước khi vượt 99 thì giữ nguyên số": cần đối chiếu lại khi làm giai đoạn 7.
 
 ## 8. Việc còn lại
 
-Cần làm tiếp trước: **Giai đoạn 4 (dò mìn)**: logic thuần trong `js/games/minesweeper.js` (bố cục 16x16, 40 bom, một ô tick an toàn 100% để bắt đầu, mở lan, cắm cờ, thắng/thua), rồi gắn vào cảnh chi tiết `mine` (màn hình + 3 nút reset/flag/open đã vẽ sẵn ở `Devices`). Nhớ nối với đèn X đỏ của máy video và phụ đề "game dễ" nếu giải mà không cắm cờ.
+Cần làm tiếp trước: **Giai đoạn 5 (Sudoku)**: logic thuần trong `js/games/sudoku.js` (34 ô gốc, nghiệm duy nhất, giải được bằng quy tắc cơ bản; số gốc tô đỏ; nút 0 là xóa; nhập số bằng nút trên máy hoặc chọn ô rồi gõ phím; nút bút chì hiển thị ứng viên; sai quá 3 ô thì báo đỏ và reset), giao diện SVG vẽ vào `parts.grid` của máy sudoku theo mẫu `minesweeper-ui.js`. Cần thêm nhóm `game-grid` cho kind 'sudoku' trong `drawConsole` (hiện chỉ mine có) và quyết định chỗ đặt nút bút chì (chưa vẽ). Bảng Sudoku VI/EN theo ghi chú mục 6.
 
 Các giai đoạn sau:
-3 (xong, chờ duyệt). 4. Dò mìn · 5. Sudoku · 6. Nonogram (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
+3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5. Sudoku · 6. Nonogram (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
 
 Nội dung cần bổ sung sau (người dùng cho phép Claude tự viết tạm): nội dung bức thư VI, các phụ đề VI còn thiếu, nội dung trang 404, `MORE_INFO_URL`, mã EN thật.
 
@@ -122,5 +137,22 @@ pip install playwright && playwright install chromium
 python3 tests/test_phase1.py
 python3 tests/test_phase2.py
 python3 tests/test_phase3.py
+python3 tests/test_phase4.py   # ~1 phút
+node tests/test_minesweeper_logic.js
 ```
 Mỗi test in `PASS`/`FAIL` cho từng phép kiểm tra và dòng `Tổng`. Ảnh chụp lưu ở `/tmp`. Các test dùng trình duyệt headless thật, nên bắt được lỗi bố cục lẫn logic; nhưng cảm giác tốc độ, nhịp hoạt hình vẫn cần người dùng tự xem bằng mắt.
+
+## 10. Ghi chú câu chuyện (người dùng xác nhận, nguồn: docs/web-no-virus.docx + trả lời)
+
+Đây là nội dung trang `MORE_INFO_URL` và các quyết định về ý nghĩa. Người dùng sẽ tự sửa một số chi tiết khác sau.
+
+- **Tờ tiền / video EN**: lẽ ra tờ tiền là đích cuối trong video EN; tuyến VI chỉ là bản nháp/test. Tờ tiền đã tặng mẹ nên video EN bị rè: chủ đích, để tránh lộ thông tin. Video rè sau ~4 giây (đã có trong mục 7).
+- **Nhân vật EN rời phòng** vì phòng không còn gì thú vị; "useless" lặp lại là ngẫu nhiên (chủ đích, không phải chủ đề).
+- **Nút vô dụng (giai đoạn 7)**: số 99 quay về 0 vì không thiết kế được số 3 chữ số. Ý ngoài hộp: con người không sống mãi; bấm không giới hạn, như lời chúc sống lâu. Không có giới hạn số lần bấm.
+  - Chưa rõ: "quay về 0" áp dụng cho EN (bắt đầu 48) hay cả VI? docx ghi VI kẹt ở 19. Cần hỏi lại trước khi code giai đoạn 7.
+- **Lá thư**: không có thật, chỉ là màn giới thiệu của không gian đó.
+- **Trang 404**: viết tiếng Anh, coi như lỗi thật, báo dead end / ngõ cụt; không có gì để khám phá.
+- **Tiêu đề "Untitled"**, đồ họa đơn sơ, không lưu trạng thái: chủ đích. Không gian chưa hoàn thiện, là lý do tạo ra hai phiên bản và cốt truyện.
+- **Link More information** bằng tiếng Việt: là lời tâm sự với mẹ; người khác vẫn có thể dịch.
+- **Dòng code ẩn** "How did you manage to read this line?" ở màn code VI (giai đoạn 8), chỉ hiện dưới nửa giây.
+- **Comment cà khịa** trong config.js: cần viết lại cho khớp tài liệu, và thêm bản tiếng Anh.

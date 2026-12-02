@@ -63,14 +63,16 @@ const Devices = {
       return { lamps: lamps };
     };
 
-    // Máy chơi game: 400 x 360. Màn hình ở trên, nút vật lý ở dưới.
-    // kind: 'mine' | 'sudoku' | 'nono'
-    const drawConsole = (gg, kind) => {
-      rect(gg, 0, 0, 400, 360, 'c-metal');
-      const screen = rect(gg, 30, 30, 340, 190, 'c-screen');
-      // Chữ tạm trên màn hình; giai đoạn 4-6 sẽ thay bằng chính trò chơi
+    // Máy chơi game: 520 x 400. Màn hình VUÔNG bên trái (340 x 340, đủ chỗ cho lưới 16x16),
+    // cột nút vật lý bên phải. kind: 'mine' | 'sudoku' | 'nono'.
+    // detail = true khi vẽ cho cảnh chi tiết (bản thu nhỏ trong khay thì không có lưới chơi).
+    const drawConsole = (gg, kind, detail) => {
+      rect(gg, 0, 0, 520, 400, 'c-metal');
+      const screen = rect(gg, 30, 30, 340, 340, 'c-screen');
+      // Chữ tạm trên màn hình; giai đoạn 5-6 sẽ thay bằng chính trò chơi
+      // (dò mìn: trong cảnh chi tiết, lưới chơi phủ lên màn hình nên không cần chữ)
       const names = { mine: 'MINESWEEPER', sudoku: 'SUDOKU', nono: 'NONOGRAM' };
-      text(gg, 200, 135, names[kind], 24, 'c-screen-text');
+      if (!(kind === 'mine' && detail)) text(gg, 200, 205, names[kind], 24, 'c-screen-text');
 
       const press = (x, y, r) => circ(gg, x, y, r, 'c-btn');
       const btn = {};
@@ -78,31 +80,34 @@ const Devices = {
         glyph(gg, 'M' + (x + 9) + ' ' + (y - 4) + 'A10 10 0 1 0 ' + (x + 10) + ' ' + (y + 4), 'c-glyph');
         glyph(gg, 'M' + (x + 9) + ' ' + (y - 4) + 'V' + (y - 12) + 'M' + (x + 9) + ' ' + (y - 4) + 'H' + (x + 1), 'c-glyph');
       };
+      const X = 450;   // tâm cột nút bên phải
 
       if (kind === 'mine') {
-        btn.reset = press(80, 290, 24);   resetGlyph(80, 290);
-        btn.flag = press(200, 290, 24);
-        glyph(gg, 'M196 303V277', 'c-glyph');
-        shape(gg, [[196, 277], [212, 284], [196, 291], [196, 277]], 'c-flag');
-        btn.open = press(320, 290, 24);
-        glyph(gg, 'M311 281H329V299H311Z', 'c-glyph');
+        btn.reset = press(X, 90, 28);   resetGlyph(X, 90);
+        btn.flag = press(X, 200, 28);
+        glyph(gg, 'M' + (X - 4) + ' 215V185', 'c-glyph');
+        shape(gg, [[X - 4, 185], [X + 14, 193], [X - 4, 201], [X - 4, 185]], 'c-flag');
+        btn.open = press(X, 310, 28);
+        glyph(gg, 'M' + (X - 10) + ' 300H' + (X + 10) + 'V320H' + (X - 10) + 'Z', 'c-glyph');
       } else if (kind === 'nono') {
-        btn.reset = press(80, 290, 24);   resetGlyph(80, 290);
-        btn.black = press(200, 290, 24);
-        shape(gg, [[190, 280], [210, 280], [210, 300], [190, 300], [190, 280]], 'c-ink-fill');
-        btn.cross = press(320, 290, 24);
-        glyph(gg, 'M310 280L330 300M330 280L310 300', 'c-glyph');
-      } else {   // sudoku: nút reset + 10 nút số 0..9 (hai hàng, mỗi hàng 5 số)
-        btn.reset = press(45, 290, 22);   resetGlyph(45, 290);
+        btn.reset = press(X, 90, 28);   resetGlyph(X, 90);
+        btn.black = press(X, 200, 28);
+        shape(gg, [[X - 11, 189], [X + 11, 189], [X + 11, 211], [X - 11, 211], [X - 11, 189]], 'c-ink-fill');
+        btn.cross = press(X, 310, 28);
+        glyph(gg, 'M' + (X - 11) + ' 299L' + (X + 11) + ' 321M' + (X + 11) + ' 299L' + (X - 11) + ' 321', 'c-glyph');
+      } else {   // sudoku: nút reset + 10 nút số 0..9 (hai cột, mỗi cột 5 số)
+        btn.reset = press(X, 55, 22);   resetGlyph(X, 55);
         btn.nums = [];
         for (let i = 0; i < 10; i++) {
-          const x = 125 + (i % 5) * 55;
-          const y = i < 5 ? 262 : 320;
+          const x = 420 + Math.floor(i / 5) * 60;
+          const y = 120 + (i % 5) * 55;
           btn.nums.push(press(x, y, 19));
           text(gg, x, y + 6, String(i), 18, 'c-btn-text');
         }
       }
-      return { screen: screen, buttons: btn };
+      // Nhóm trống nằm trên màn hình: nơi giao diện trò chơi (SVG) được vẽ vào (tọa độ máy)
+      const grid = (detail && kind === 'mine') ? group(gg, 'game-grid') : null;
+      return { screen: screen, buttons: btn, grid: grid };
     };
 
     // Thiết bị "Useless button": 300 x 340. Bảng số trên cùng, chữ khắc, nút to ở dưới
@@ -126,25 +131,25 @@ const Devices = {
     rect(interior, ox + 170, 140, 1260, 620, 'c-tray-in');
 
     // Dây nối từ máy video xuống 3 máy game (vẽ trước để nằm dưới các máy)
-    [[620, 370], [800, 670], [980, 970]].forEach((c) => {
+    [[620, 403], [800, 692], [980, 981]].forEach((c) => {
       glyph(interior, 'M' + (ox + c[0]) + ' 356V396H' + (ox + c[1]) + 'V430', 'c-cable');
     });
 
     const items = {};
     const layout = {
       video:  { x: 544,  y: 180, s: 0.8, w: 512, h: 176, draw: drawVideo },
-      mine:   { x: 250,  y: 430, s: 0.6, w: 240, h: 216, draw: (g) => drawConsole(g, 'mine') },
-      sudoku: { x: 550,  y: 430, s: 0.6, w: 240, h: 216, draw: (g) => drawConsole(g, 'sudoku') },
-      nono:   { x: 850,  y: 430, s: 0.6, w: 240, h: 216, draw: (g) => drawConsole(g, 'nono') },
-      button: { x: 1170, y: 430, s: 0.6, w: 180, h: 204, draw: drawPress }
+      mine:   { x: 284,  y: 430, s: 0.46, w: 239, h: 184, draw: (g, d) => drawConsole(g, 'mine', d) },
+      sudoku: { x: 573,  y: 430, s: 0.46, w: 239, h: 184, draw: (g, d) => drawConsole(g, 'sudoku', d) },
+      nono:   { x: 862,  y: 430, s: 0.46, w: 239, h: 184, draw: (g, d) => drawConsole(g, 'nono', d) },
+      button: { x: 1151, y: 430, s: 0.55, w: 165, h: 187, draw: drawPress }
     };
 
     // Cảnh chi tiết: mỗi món phóng to giữa màn hình trong vùng riêng
     const detail = {
       video:  { s: 2.2, w: 640, h: 220 },
-      mine:   { s: 1.6, w: 400, h: 360 },
-      sudoku: { s: 1.6, w: 400, h: 360 },
-      nono:   { s: 1.6, w: 400, h: 360 },
+      mine:   { s: 2.1, w: 520, h: 400 },
+      sudoku: { s: 2.1, w: 520, h: 400 },
+      nono:   { s: 2.1, w: 520, h: 400 },
       button: { s: 2.0, w: 300, h: 340 }
     };
 
@@ -153,14 +158,14 @@ const Devices = {
       // Nhóm món trong khay: vùng nhấn đặt ĐẦU, hình vẽ đặt sau
       const g = group(interior, 'item item-' + name);
       const hit = Draw.el('path', { d: rectD(ox + L.x, L.y, L.w, L.h), 'class': 'hit' }, g);
-      place(g, ox + L.x, L.y, L.s, L.draw);
+      place(g, ox + L.x, L.y, L.s, (gg) => L.draw(gg, false));
 
       // Cảnh chi tiết của món này
       const dx = this.DETAIL_X + i * this.DETAIL_STEP;
       const D = detail[name];
       const dg = group(svg, 'detail detail-' + name);
       const refs = place(dg,
-        dx + (1600 - D.w * D.s) / 2, (900 - D.h * D.s) / 2, D.s, L.draw) || {};
+        dx + (1600 - D.w * D.s) / 2, (900 - D.h * D.s) / 2, D.s, (gg) => L.draw(gg, true)) || {};
 
       items[name] = {
         hit: hit,

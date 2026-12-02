@@ -139,6 +139,7 @@
   transition: opacity 250ms ease;
 }
 .letter-overlay.show { opacity: 1; }
+.letter-overlay:not(.show) { pointer-events: none; }   /* đang mờ dần thì không chặn click xuống cảnh bàn */
 .letter-paper {
   width: min(34rem, 84vw);
   max-height: 80vh;
@@ -152,3 +153,23 @@
 .letter-paper p { margin: 0 0 1rem; }
 .letter-paper .letter-title { margin-bottom: 1.2rem; font-size: 1.2rem; }
 .letter-paper .letter-sign { margin: 1.4rem 0 0; text-align: right; font-style: italic; }
+
+/* ---------- Dò mìn (giai đoạn 4) ---------- */
+.art .c-screen { transition: fill 120ms; }
+.art .c-screen.flash { fill: #8b1a1a; }
+
+.art .btn-on { pointer-events: all; cursor: pointer; }
+.art .btn-on:hover { stroke-width: 3px; }
+.art .c-btn.pressed { fill: #a9b0b6; stroke-width: 3px; }
+
+.art .mg-cell { fill: #cfd8dc; stroke: #8a949a; stroke-width: 0.7px; pointer-events: none; }
+.art .game-grid.active .mg-cell { pointer-events: all; cursor: pointer; }
+.art .game-grid.active .mg-cell:not(.open):hover { fill: #e3e9ec; }
+.art .mg-cell.open { fill: #f4f6f7; }
+.art .mg-num { font-weight: 700; font-family: Arial, Helvetica, sans-serif; }
+.art .mg-num.n1 { fill: #1565c0; } .art .mg-num.n2 { fill: #2e7d32; }
+.art .mg-num.n3 { fill: #c62828; } .art .mg-num.n4 { fill: #283593; }
+.art .mg-num.n5 { fill: #6d4c41; } .art .mg-num.n6 { fill: #00838f; }
+.art .mg-num.n7 { fill: #111111; } .art .mg-num.n8 { fill: #757575; }
+.art .mg-flag { fill: var(--btn-red); stroke: var(--ink); stroke-width: 0.8px; pointer-events: none; }
+.art .mg-start { fill: #1f9d3a; font-weight: 700; font-family: Arial, Helvetica, sans-serif; }

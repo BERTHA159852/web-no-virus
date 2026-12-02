@@ -18,6 +18,7 @@ I18N.en = {
   sub: {
     intro: 'Where am I, and who am I?',
     boxLocked: 'This box is locked',
+    easy: ['This game so easy', 'Good game', 'Not really hard'],
     letterLang: 'WTF is this language',
     keyFound: 'Oh, the key to the box is here',
     // Phụ đề hiện ở LẦN ĐẦU bấm vào từng món trong hộp

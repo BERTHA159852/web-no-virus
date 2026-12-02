@@ -58,6 +58,7 @@ Scenes.register('room', {
     Camera.init(svg, Art.WALL_VIEW);
     const refs = this._refs = Art.build(svg);
     const dev = this._dev = Devices.build(svg);
+    this._mine = MineUI.create(dev.items.mine.parts);   // máy dò mìn (giai đoạn 4)
 
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
@@ -89,6 +90,7 @@ Scenes.register('room', {
     this._alive = false;
     Draw.cancelAll();
     this._timers.forEach(clearTimeout);
+    if (this._mine) this._mine.dispose();
     while (this._locks > 0) this._unlock();
   },
 
@@ -303,6 +305,7 @@ Scenes.register('room', {
     this._setItemHits(false);
     this._lock();
 
+    if (name === 'mine') this._mine.ensure();   // lần đầu: tạo bảng dò mìn
     await this._cut(this._dev.items[name].view);
     if (!this._alive) return;
 
