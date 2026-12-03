@@ -31,6 +31,6 @@ I18N.vi = {
     boxLocked: '(Nó đã bị khoá)',
     // Giải xong dò mìn / Nonogram mà không cắm cờ / không đánh dấu: hiện ngẫu nhiên một câu
     easy: ['(Game là dễ)', '(Trò trẻ con)', '(Trò vặt vãnh)'],
-    uselessJam: '(Đúng là nút bấm vô dụng)'
+    uselessJam: '(chiếc nút bấm đã bị kẹt)'
   }
 };

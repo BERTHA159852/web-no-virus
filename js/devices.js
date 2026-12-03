@@ -49,6 +49,9 @@ const Devices = {
        CÁC MÓN ĐỒ (khung tọa độ riêng của từng món)
        ============================================================ */
 
+    const allDigits = [];    // bảng số của nút vô dụng (bản thu nhỏ trong khay + bản cảnh chi tiết)
+    const videoLamps = [];   // mỗi lần vẽ máy video thêm một bộ 3 đèn (khay + cảnh chi tiết)
+
     // Máy phát video: 640 x 220. Bên phải có 3 đèn tín hiệu, mỗi đèn một dấu X đỏ
     const drawVideo = (gg) => {
       rect(gg, 0, 0, 640, 220, 'c-metal');
@@ -58,8 +61,12 @@ const Devices = {
         const lamp = circ(gg, 520, y, 24, 'c-lamp');
         const x1 = shape(gg, [[507, y - 13], [533, y + 13]], 'c-x-red');
         const x2 = shape(gg, [[533, y - 13], [507, y + 13]], 'c-x-red');
-        return { cx: 520, cy: y, lamp: lamp, x1: x1, x2: x2 };
+        // Dấu O xanh (giai đoạn 7): ẩn sẵn, hiện khi mini game tương ứng được giải
+        const o = Draw.path(gg, Draw.circle(520, y, 13), 'ns c-o-blue');
+        o.style.display = 'none';
+        return { cx: 520, cy: y, lamp: lamp, x1: x1, x2: x2, o: o };
       });
+      videoLamps.push(lamps);   // nhớ cả bản thu nhỏ trong khay lẫn bản ở cảnh chi tiết
       return { lamps: lamps };
     };
 
@@ -70,9 +77,9 @@ const Devices = {
       rect(gg, 0, 0, 520, 400, 'c-metal');
       const screen = rect(gg, 30, 30, 340, 340, 'c-screen');
       // Chữ tạm trên màn hình; giai đoạn 5-6 sẽ thay bằng chính trò chơi
-      // (dò mìn: trong cảnh chi tiết, lưới chơi phủ lên màn hình nên không cần chữ)
+      // (cảnh chi tiết: trò chơi phủ lên màn hình nên không cần chữ)
       const names = { mine: 'MINESWEEPER', sudoku: 'SUDOKU', nono: 'NONOGRAM' };
-      if (!(kind === 'mine' && detail)) text(gg, 200, 205, names[kind], 24, 'c-screen-text');
+      if (!detail) text(gg, 200, 205, names[kind], 24, 'c-screen-text');
 
       const press = (x, y, r) => circ(gg, x, y, r, 'c-btn');
       const btn = {};
@@ -95,8 +102,12 @@ const Devices = {
         shape(gg, [[X - 11, 189], [X + 11, 189], [X + 11, 211], [X - 11, 211], [X - 11, 189]], 'c-ink-fill');
         btn.cross = press(X, 310, 28);
         glyph(gg, 'M' + (X - 11) + ' 299L' + (X + 11) + ' 321M' + (X + 11) + ' 299L' + (X - 11) + ' 321', 'c-glyph');
-      } else {   // sudoku: nút reset + 10 nút số 0..9 (hai cột, mỗi cột 5 số)
-        btn.reset = press(X, 55, 22);   resetGlyph(X, 55);
+      } else {   // sudoku: nút reset + nút bút chì (hàng trên) + 10 nút số 0..9 (hai cột, mỗi cột 5 số)
+        btn.reset = press(420, 50, 22);   resetGlyph(420, 50);
+        btn.pencil = press(480, 50, 22);
+        // Hình cây bút chì nghiêng: thân + vạch ngăn đầu bút
+        glyph(gg, 'M472 59L474 52L486 40L491 45L479 57Z', 'c-glyph');
+        glyph(gg, 'M474 52L479 57', 'c-glyph');
         btn.nums = [];
         for (let i = 0; i < 10; i++) {
           const x = 420 + Math.floor(i / 5) * 60;
@@ -106,7 +117,7 @@ const Devices = {
         }
       }
       // Nhóm trống nằm trên màn hình: nơi giao diện trò chơi (SVG) được vẽ vào (tọa độ máy)
-      const grid = (detail && kind === 'mine') ? group(gg, 'game-grid') : null;
+      const grid = detail ? group(gg, 'game-grid') : null;
       return { screen: screen, buttons: btn, grid: grid };
     };
 
@@ -114,11 +125,13 @@ const Devices = {
     const drawPress = (gg) => {
       rect(gg, 0, 0, 300, 340, 'c-metal');
       rect(gg, 40, 30, 220, 90, 'c-screen');
-      // VI bắt đầu từ 00, EN bắt đầu từ 48 (giai đoạn 7 sẽ làm cho số đếm chạy)
-      const digits = text(gg, 150, 100, State.lang === 'en' ? '48' : '00', 64, 'c-led');
+      // Số bắt đầu: VI 00, EN 48 (UselessUI mới là nơi làm cho số đếm chạy)
+      const start = State.lang === 'en' ? Config.USELESS_EN_START : Config.USELESS_VI_START;
+      const digits = text(gg, 150, 100, (start < 10 ? '0' : '') + start, 64, 'c-led');
       text(gg, 150, 160, 'Useless button', 20, 'c-engrave');
       circ(gg, 150, 250, 56, 'c-btn-ring');
       const button = circ(gg, 150, 250, 44, 'c-btn-red');
+      allDigits.push(digits);
       return { digits: digits, button: button };
     };
 
@@ -180,7 +193,18 @@ const Devices = {
     return {
       interior: interior,
       interiorView: { x: ox, y: 0, w: 1600, h: 900 },
-      items: items
+      items: items,
+      // Đổi đèn thứ i (0 = dò mìn, 1 = Sudoku, 2 = Nonogram) giữa X đỏ và O xanh,
+      // ở cả bản thu nhỏ trong khay lẫn bản ở cảnh chi tiết
+      // Đổi chữ trên bảng số của nút vô dụng ở cả hai bản
+      setDigits(str) { allDigits.forEach((t) => { t.textContent = str; }); },
+      setLamp(i, solved) {
+        videoLamps.forEach((set) => {
+          const l = set[i];
+          l.x1.style.display = l.x2.style.display = solved ? 'none' : '';
+          l.o.style.display = solved ? '' : 'none';
+        });
+      }
     };
   }
 };

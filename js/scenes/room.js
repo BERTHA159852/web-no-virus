@@ -61,6 +61,13 @@ Scenes.register('room', {
     this._mine = MineUI.create(dev.items.mine.parts, () => {
       if (this._state === 'item' && this._item === 'mine') this._closeItem();   // thắng: tự thoát
     });   // máy dò mìn (giai đoạn 4)
+    this._sudoku = SudokuUI.create(dev.items.sudoku.parts, () => {
+      if (this._state === 'item' && this._item === 'sudoku') this._closeItem();   // thắng: tự thoát
+    }, () => this._state === 'item' && this._item === 'sudoku');                   // máy Sudoku (giai đoạn 5)
+    this._nono = NonoUI.create(dev.items.nono.parts, () => {
+      if (this._state === 'item' && this._item === 'nono') this._closeItem();       // thắng: tự thoát
+    });   // máy Nonogram (giai đoạn 6)
+    this._button = UselessUI.create(dev.items.button.parts, dev.setDigits);   // nút vô dụng (giai đoạn 7)
 
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
@@ -93,6 +100,9 @@ Scenes.register('room', {
     Draw.cancelAll();
     this._timers.forEach(clearTimeout);
     if (this._mine) this._mine.dispose();
+    if (this._sudoku) this._sudoku.dispose();
+    if (this._nono) this._nono.dispose();
+    if (this._button) this._button.dispose();
     while (this._locks > 0) this._unlock();
   },
 
@@ -122,9 +132,17 @@ Scenes.register('room', {
     r.keyHit.classList.toggle('on', on && this._keyShown && !this._keyTaken);
   },
 
-  // Bật/tắt vùng nhấn của 5 món trong khay
+  // Bật/tắt vùng nhấn của 5 món trong khay (nút vô dụng đã khóa vĩnh viễn thì không bật lại)
   _setItemHits(on) {
-    Devices.ORDER.forEach((n) => this._dev.items[n].hit.classList.toggle('on', on));
+    Devices.ORDER.forEach((n) => {
+      const usable = n !== 'button' || this._button.canEnter();
+      this._dev.items[n].hit.classList.toggle('on', on && usable);
+    });
+  },
+
+  // Đèn trên máy video: X đỏ -> O xanh cho mỗi mini game đã giải (thứ tự: dò mìn, Sudoku, Nonogram)
+  _syncLamps() {
+    ['mine', 'sudoku', 'nono'].forEach((k, i) => this._dev.setLamp(i, State.solved[k]));
   },
 
   /* ---------- Click cửa: mở cửa rồi zoom vào phòng ---------- */
@@ -302,12 +320,15 @@ Scenes.register('room', {
   /* ---------- Từng món trong hộp ---------- */
   async _openItem(name) {
     if (this._state !== 'box' || State.isLocked()) return;
+    if (name === 'button' && !this._button.canEnter()) return;   // nút vô dụng đã bị khóa vĩnh viễn
     this._state = 'item';
     this._item = name;
     this._setItemHits(false);
     this._lock();
 
     if (name === 'mine') this._mine.ensure();   // lần đầu: tạo bảng dò mìn
+    if (name === 'sudoku') this._sudoku.ensure();   // lần đầu: tạo đề Sudoku
+    if (name === 'nono') this._nono.ensure();       // lần đầu: tạo đề Nonogram
     await this._cut(this._dev.items[name].view);
     if (!this._alive) return;
 
@@ -324,15 +345,20 @@ Scenes.register('room', {
   async _closeItem() {
     if (this._state !== 'item') return;
     this._state = 'closingItem';
+    const name = this._item;
     this._lock();
 
+    this._syncLamps();   // lúc này đang ở cảnh chi tiết nên đổi đèn không bị thấy; ra khay là đã thấy O xanh
     await this._cut(this._dev.interiorView);
     if (!this._alive) return;
 
     this._state = 'box';
     this._item = null;
+    // Thoát khỏi nút vô dụng (EN) sau khi đã vượt 99: máy bị khóa vĩnh viễn + phụ đề
+    const nowLocked = name === 'button' && this._button.onExit();
     this._setItemHits(true);
     UI.setBack(() => this._closeBox());
     this._unlock();
+    if (nowLocked) UI.subtitle(I18N.en.sub.uselessWhy);
   }
 });
