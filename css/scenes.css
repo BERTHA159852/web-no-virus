@@ -199,6 +199,15 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
 .art .ng-x { stroke: #5b6770; stroke-width: 1.8px; pointer-events: none; }
 .art .ng-guide { stroke: #111; stroke-width: 1.4px; pointer-events: none; }
 .art .ng-clue { font-family: Arial, Helvetica, sans-serif; font-weight: 700; fill: var(--screen-text); }
+<<<<<<< HEAD
 
 /* ---------- Nút vô dụng (giai đoạn 7) ---------- */
 .art .c-btn-red.pressed { fill: #8e2318; stroke-width: 3px; }
+=======
+<<<<<<< HEAD
+
+/* ---------- Nút vô dụng (giai đoạn 7) ---------- */
+.art .c-btn-red.pressed { fill: #8e2318; stroke-width: 3px; }
+=======
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
+>>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
