@@ -67,7 +67,10 @@ Scenes.register('room', {
     this._nono = NonoUI.create(dev.items.nono.parts, () => {
       if (this._state === 'item' && this._item === 'nono') this._closeItem();       // thắng: tự thoát
     });   // máy Nonogram (giai đoạn 6)
+<<<<<<< HEAD
     this._button = UselessUI.create(dev.items.button.parts, dev.setDigits);   // nút vô dụng (giai đoạn 7)
+=======
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
 
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
@@ -102,7 +105,10 @@ Scenes.register('room', {
     if (this._mine) this._mine.dispose();
     if (this._sudoku) this._sudoku.dispose();
     if (this._nono) this._nono.dispose();
+<<<<<<< HEAD
     if (this._button) this._button.dispose();
+=======
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
     while (this._locks > 0) this._unlock();
   },
 

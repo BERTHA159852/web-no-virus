@@ -14,10 +14,16 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 - Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 43, `test_phase5.py` 43, `test_phase6.py` 33 (trình duyệt), `test_minesweeper_logic.js` 22, `test_sudoku_logic.js` 14, `test_nonogram_logic.js` 15 (Node, logic thuần), đều đạt.
 - **Giai đoạn 5 (Sudoku) đã code xong và qua kiểm thử tự động (CHƯA được người dùng duyệt bằng mắt).** Kèm theo: chặn menu chuột phải của trình duyệt trên toàn trang.
 - **Giai đoạn 3-5 đã được người dùng duyệt. Giai đoạn 6 (Nonogram) đã code xong và qua kiểm thử tự động (CHƯA được duyệt bằng mắt).**
+<<<<<<< HEAD
 - **Giai đoạn 7 (nút vô dụng đếm số + X đỏ -> O xanh) đã code xong và qua kiểm thử tự động `test_phase7.py` 40 (CHƯA được duyệt bằng mắt).** Câu hỏi 'quay về 0' đã được người dùng trả lời (xem mục 6, 'Nút vô dụng').
 - **Việc tiếp theo: giai đoạn 8** (video + kết thúc VI: jumpscare, trang 404). Khi cả 3 đèn là O xanh thì video mới được phát (chưa làm).
 - Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
 - Chưa làm: video (phát khi cả 3 đèn O), kết thúc VI, tuyến EN đầy đủ, âm thanh. Máy video mới chỉ có VỎ + 3 đèn đổi X -> O. Dò mìn, Sudoku và Nonogram đã chơi được.
+=======
+- **Việc tiếp theo: giai đoạn 7** (nút vô dụng đếm số, X đỏ -> O xanh); cần hỏi lại câu 'quay về 0' ở mục 10 trước khi code.
+- Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
+- Chưa làm: video, nút vô dụng (đếm số), X đỏ -> O xanh, tuyến EN đầy đủ, âm thanh. Máy video và nút vô dụng mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được). Dò mìn, Sudoku và Nonogram đã chơi được.
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
 
 ## 2. Công nghệ và cách chạy
 
@@ -38,11 +44,19 @@ js/   config.js  state.js  i18n-vi.js  i18n-en.js  ui.js  draw.js  art.js  devic
       main.js
 assets/ video/ audio/   (để trống, có .gitkeep)
 docs/cmsn.docx          (spec gốc)
+<<<<<<< HEAD
 tests/ test_phase7.py  test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_phase5.py  test_phase6.py  test_minesweeper_logic.js  test_sudoku_logic.js  test_nonogram_logic.js
 ```
 
 Thứ tự nạp (quan trọng, file sau dùng thứ của file trước):
 `config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → games/sudoku → games/sudoku-ui → games/nonogram → games/nonogram-ui → games/useless-ui → scenes/start → scenes/room → main`.
+=======
+tests/ test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_phase5.py  test_phase6.py  test_minesweeper_logic.js  test_sudoku_logic.js  test_nonogram_logic.js
+```
+
+Thứ tự nạp (quan trọng, file sau dùng thứ của file trước):
+`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → games/sudoku → games/sudoku-ui → games/nonogram → games/nonogram-ui → scenes/start → scenes/room → main`.
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
 File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 4. Các đối tượng toàn cục (API)
@@ -155,12 +169,20 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 8. Việc còn lại
 
+<<<<<<< HEAD
 Cần làm tiếp trước: **Giai đoạn 8 (video + kết thúc VI)**; giai đoạn 7 đã xong (mục 6).
+=======
+Cần làm tiếp trước: **Giai đoạn 7 (nút vô dụng + X đỏ thành O xanh)**; giai đoạn 6 đã xong (mục 6). Nút vô dụng: xem mục 10 về câu hỏi còn treo; số hiển thị ở `parts.digits` của máy button; X đỏ -> O xanh dùng `parts.lamps` của máy video và `State.solved`.
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
 
 (Mô tả cũ: nonogram.js, 10x10, giao diện vào `parts.grid`.) Giai đoạn 5 đã xong: xem mục 6.
 
 Các giai đoạn sau:
+<<<<<<< HEAD
 3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5 (Sudoku, xong, đã duyệt). 6. Nonogram (xong, chờ duyệt) (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh (xong, chờ duyệt) · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
+=======
+3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5 (Sudoku, xong, đã duyệt). 6. Nonogram (xong, chờ duyệt) (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
 
 Nội dung cần bổ sung sau (người dùng cho phép Claude tự viết tạm): nội dung bức thư VI, các phụ đề VI còn thiếu, nội dung trang 404, `MORE_INFO_URL`, mã EN thật.
 
@@ -174,7 +196,10 @@ python3 tests/test_phase3.py
 python3 tests/test_phase4.py   # ~1 phút
 python3 tests/test_phase5.py
 python3 tests/test_phase6.py
+<<<<<<< HEAD
 python3 tests/test_phase7.py
+=======
+>>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
 node tests/test_minesweeper_logic.js
 node tests/test_sudoku_logic.js
 node tests/test_nonogram_logic.js
