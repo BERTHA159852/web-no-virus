@@ -173,3 +173,27 @@
 .art .mg-num.n7 { fill: #111111; } .art .mg-num.n8 { fill: #757575; }
 .art .mg-flag { fill: var(--btn-red); stroke: var(--ink); stroke-width: 0.8px; pointer-events: none; }
 .art .mg-start { fill: #1f9d3a; font-weight: 700; font-family: Arial, Helvetica, sans-serif; }
+
+/* ---------- Sudoku (giai đoạn 5) ---------- */
+.art .sg-cell { fill: #f4f6f7; stroke: #8a949a; stroke-width: 0.7px; pointer-events: none; }
+.art .game-grid.active .sg-cell { pointer-events: all; cursor: pointer; }
+.art .game-grid.active .sg-cell:hover { fill: #e3e9ec; }
+.art .sg-cell.sel { fill: #ffe9a8; }
+.art .game-grid.active .sg-cell.sel:hover { fill: #ffe9a8; }
+.art .sg-box { stroke: var(--ink); stroke-width: 1.8px; pointer-events: none; }
+.art .sg-num { font-weight: 700; font-family: Arial, Helvetica, sans-serif; fill: #1f3b8a; }
+.art .sg-num.given { fill: #c62828; }          /* số gốc tô đỏ */
+.art .sg-cand { font-family: Arial, Helvetica, sans-serif; fill: #5f7a99; }
+
+/* ---------- Chống menu chuột phải / bôi đen chữ (cả trang) ---------- */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn gõ được */
+
+/* ---------- Nonogram (giai đoạn 6) ---------- */
+.art .ng-cell { fill: #f4f6f7; stroke: #8a949a; stroke-width: 0.7px; pointer-events: none; }
+.art .game-grid.active .ng-cell { pointer-events: all; cursor: pointer; }
+.art .game-grid.active .ng-cell:not(.black):hover { fill: #dfe6ea; }
+.art .ng-cell.black { fill: #1b1b1b; }
+.art .ng-x { stroke: #5b6770; stroke-width: 1.8px; pointer-events: none; }
+.art .ng-guide { stroke: #111; stroke-width: 1.4px; pointer-events: none; }
+.art .ng-clue { font-family: Arial, Helvetica, sans-serif; font-weight: 700; fill: var(--screen-text); }

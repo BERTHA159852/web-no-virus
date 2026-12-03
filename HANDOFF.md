@@ -11,10 +11,12 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 - Giai đoạn 3 (hộp, thư, chìa khóa, nội thất hộp 5 món) đã code xong, qua kiểm thử tự động.
 - **Giai đoạn 4 (dò mìn) đã code xong và qua kiểm thử tự động; cả giai đoạn 3 và 4 CHƯA được người dùng duyệt bằng mắt.** Sau phản hồi: phụ đề có nền giấy + viền (đọc được trên cảnh tối); thắng dò mìn thì tự thoát về hộp sau 0,9s.
 - Đã làm thêm theo yêu cầu: tô màu bàn/hộp/thư, phụ đề +1 giây, chân bàn sau chạm sàn thấp hơn chân tường.
-- Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 43 (trình duyệt), `test_minesweeper_logic.js` 22 (Node, logic thuần), đều đạt.
-- **Việc tiếp theo: giai đoạn 5 (Sudoku)** sau khi người dùng duyệt giai đoạn 3-4.
+- Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 43, `test_phase5.py` 43, `test_phase6.py` 33 (trình duyệt), `test_minesweeper_logic.js` 22, `test_sudoku_logic.js` 14, `test_nonogram_logic.js` 15 (Node, logic thuần), đều đạt.
+- **Giai đoạn 5 (Sudoku) đã code xong và qua kiểm thử tự động (CHƯA được người dùng duyệt bằng mắt).** Kèm theo: chặn menu chuột phải của trình duyệt trên toàn trang.
+- **Giai đoạn 3-5 đã được người dùng duyệt. Giai đoạn 6 (Nonogram) đã code xong và qua kiểm thử tự động (CHƯA được duyệt bằng mắt).**
+- **Việc tiếp theo: giai đoạn 7** (nút vô dụng đếm số, X đỏ -> O xanh); cần hỏi lại câu 'quay về 0' ở mục 10 trước khi code.
 - Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
-- Chưa làm: video, Sudoku, Nonogram, nút vô dụng (đếm số), X đỏ -> O xanh, tuyến EN đầy đủ, âm thanh. Máy Sudoku, Nonogram, video, nút vô dụng mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được). Dò mìn đã chơi được.
+- Chưa làm: video, nút vô dụng (đếm số), X đỏ -> O xanh, tuyến EN đầy đủ, âm thanh. Máy video và nút vô dụng mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được). Dò mìn, Sudoku và Nonogram đã chơi được.
 
 ## 2. Công nghệ và cách chạy
 
@@ -30,16 +32,16 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 index.html
 css/  base.css  scenes.css
 js/   config.js  state.js  i18n-vi.js  i18n-en.js  ui.js  draw.js  art.js  devices.js
-      games/minesweeper.js  games/minesweeper-ui.js
+      games/minesweeper.js  games/minesweeper-ui.js  games/sudoku.js  games/sudoku-ui.js  games/nonogram.js  games/nonogram-ui.js
       scenes/start.js  scenes/room.js
       main.js
 assets/ video/ audio/   (để trống, có .gitkeep)
 docs/cmsn.docx          (spec gốc)
-tests/ test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_minesweeper_logic.js
+tests/ test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_phase5.py  test_phase6.py  test_minesweeper_logic.js  test_sudoku_logic.js  test_nonogram_logic.js
 ```
 
 Thứ tự nạp (quan trọng, file sau dùng thứ của file trước):
-`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → scenes/start → scenes/room → main`.
+`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → games/sudoku → games/sudoku-ui → games/nonogram → games/nonogram-ui → scenes/start → scenes/room → main`.
 File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 4. Các đối tượng toàn cục (API)
@@ -55,6 +57,10 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 - **Devices** (`devices.js`): `build(svg)` dựng cảnh nội thất hộp + 5 cảnh chi tiết ở vùng tọa độ xa phòng (nội thất bắt đầu x=3200; chi tiết x=4900+i*1700, `Devices.ORDER` = video, mine, sudoku, nono, button). Trả về `{interior, interiorView, items:{tên:{hit, view, parts, box}}}`. `parts` là chỗ gắn logic cho giai đoạn sau: video `{lamps:[{cx,cy,lamp,x1,x2}]}` (3 dấu X đỏ), console `{screen, buttons}` (mine: reset/flag/open; nono: reset/black/cross; sudoku: reset + nums[0..9]), button `{digits, button}` (số hiển thị; VI '00', EN '49'). `box` là khung của máy trong cảnh chi tiết (tọa độ thế giới) để đặt lớp HTML của game lên nếu cần. Chữ tạm trên màn hình (SUDOKU, NONOGRAM) sẽ được thay bằng game.
   Máy game (giai đoạn 4 thiết kế lại): thân 520x400 (cảnh chi tiết phóng 2,1 lần), màn hình VUÔNG 340x340 ở (30,30), cột nút bên phải (tâm x=450). `parts.grid` là nhóm `<g class="game-grid">` TRỐNG nằm trên màn hình (chỉ máy mine có, và chỉ ở cảnh chi tiết); Sudoku/Nonogram làm tương tự: vẽ game bằng SVG vào nhóm này (tọa độ máy, màn hình từ (30,30) đến (370,370)). `drawConsole(g, kind, detail)` nhận cờ `detail`.
 - **Game dò mìn**: `Minesweeper` (`games/minesweeper.js`, logic thuần, chạy được cả bằng Node): `generate()` -> `{mines, counts, start, attempts}`, `isSolvable()`, `Game` (`reveal`, `toggleFlag`, `chord`, `won`; `flagsPlaced` đếm tổng lần cắm cờ). `MineUI.create(parts)` (`games/minesweeper-ui.js`) dựng lưới SVG và gắn chuột/nút; trả về `{state, paint, ensure, dispose}`; room.js tạo nó khi vào phòng, gọi `ensure()` (tạo bảng lần đầu) khi mở máy mine, gọi `dispose()` ở `exit()`. Mẫu để làm Sudoku/Nonogram theo.
+
+- **Game Sudoku**: `Sudoku` (`games/sudoku.js`, logic thuần, chạy được bằng Node): `generate()` -> `{puzzle, solution, candidates, givens, attempts}` (Int8Array 81 ô, 0 = trống), `solveBySingles(p)`, `candidates(p)`, `Game` (`set(i,d)` với d=0 là xóa, `isGiven`, `wrongCount`, `won`). `SudokuUI.create(parts, onWin, isActive)` (`games/sudoku-ui.js`) trả về `{state, paint, ensure, dispose}`; room.js tạo khi vào phòng, gọi `ensure()` khi mở máy sudoku, `dispose()` ở `exit()`. `isActive` cho biết đang đứng trong cảnh máy Sudoku để nhận phím.
+- **Game Nonogram**: `Nonogram` (`games/nonogram.js`, logic thuần, chạy được bằng Node): `generate()` -> `{solution, rowClues, colClues, rounds, attempts}` (solution: Uint8Array 100, 1 = đen), `cluesOf`, `solveByLines(rc, cc)`, `Game` (`cells` 0 trống/1 đen/2 X, `set(i,v)`, `xPlaced`, `wrongCount`, `won`). `NonoUI.create(parts, onWin)` (`games/nonogram-ui.js`) trả về `{state, paint, ensure, dispose}`, cùng mẫu với MineUI/SudokuUI. Từ giờ `drawConsole` tạo nhóm `game-grid` cho CẢ 3 máy ở cảnh chi tiết và không vẽ chữ tạm.
+- **UI.blockBrowserMenus()** (`ui.js`, gọi đầu tiên trong `main.js`): chặn `contextmenu` (capture, ở document + window), phím ContextMenu / Shift+F10, chuột giữa, `auxclick`, `dragstart`, `selectstart` (trừ ô nhập mã); CSS `user-select: none` cho body. Dò mìn vẫn cắm cờ bằng chuột phải vì đọc `mousedown`. Hạn chế đã biết: Firefox cho phép Shift+chuột phải bỏ qua chặn của trang (không chặn được).
 
 ## 5. Quy ước kỹ thuật quan trọng
 
@@ -112,6 +118,23 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 - Phụ đề "game dễ" (ngẫu nhiên 1/3): chỉ xét ở LẦN THẮNG ĐẦU; điều kiện: chưa từng cắm cờ trong ván đó (cắm rồi gỡ vẫn tính là đã dùng); ở VI thêm: chưa reset lần nào (kể cả tự reset khi thua). Thắng lần sau (EN) không bao giờ có phụ đề, thắng lại không ảnh hưởng máy video.
 - Ván giữ nguyên khi Back ra rồi vào lại; tải lại trang thì mất hết.
 
+### Sudoku (giai đoạn 5)
+- Độ khó TRUNG BÌNH: đúng 34 ô gốc, nghiệm duy nhất, giải hết chỉ bằng "ô duy nhất" + "số duy nhất" (đã kiểm bằng quay lui độc lập trên 40 đề). Bộ tạo đề chậm nhất ~23 ms.
+- Máy: màn hình vuông, lưới 9x9 (ô 36 đơn vị). Số gốc ĐỎ, số người chơi điền xanh đậm, ô đang chọn tô vàng. Nút hàng trên: reset (x=420) và BÚT CHÌ (x=480); bên dưới 10 nút số 0..9. **Nút 0 = xóa** số của ô đang chọn.
+- Nhập: bấm ô rồi bấm nút số trên máy, hoặc gõ phím 1-9; 0/Backspace/Delete xóa; phím mũi tên dời ô chọn. Ô gốc không sửa được.
+- Bút chì: số ứng viên của ô trống = các số không trùng hàng/cột/khối với CÁC Ô GỐC, tính MỘT LẦN từ đề ban đầu, hiện theo vị trí 3x3 (1 góc trên trái, 9 góc dưới phải); điền thêm số thì ứng viên ở ô khác KHÔNG cập nhật; ô đã điền số thì ẩn ứng viên của nó, xóa số thì hiện lại.
+- VI: bút chì mặc định tắt (bấm để bật/tắt); reset giữ nguyên đề và tắt lại bút chì; thắng mà CHƯA TỪNG bật bút chì (tính cả qua các lần reset) thì hiện phụ đề ngẫu nhiên "game dễ" (chỉ lần thắng đầu); thắng xong máy khóa hẳn. EN: bút chì bật sẵn lần đầu; tắt bút chì = reset ngay sang đề mới và bút chì VẪN TẮT (trạng thái giữ nguyên qua các lần reset, bật lại thì không reset); reset luôn ra đề mới; phụ đề "game dễ" (chỉ lần thắng đầu) hiện nếu chưa bật bút chì ở đề đó (để người chơi không thể xem ứng viên rồi tắt đi lấy phụ đề).
+- Thua: số ô điền SAI (khác đáp án) đang có trên bảng > 3 (tính ngay khi điền ô thứ 4; sửa lại ô sai thì giảm) -> màn hình đỏ 0,7s (khóa tương tác) rồi tự reset. Không tô lỗi trùng số cho người chơi.
+- Thắng: điền đủ đúng đáp án -> `State.solved.sudoku = true`, 0,9s sau máy tự thoát về hộp (như dò mìn).
+
+### Nonogram (giai đoạn 6)
+- 10x10, độ khó TRUNG BÌNH: đáp án duy nhất (đã kiểm bằng quay lui độc lập trên 30 đề), giải hết bằng logic từng dòng (liệt kê mọi cách xếp của một hàng/cột rồi chốt ô chắc chắn), cần >= 3 vòng quét, ~52-62% ô đen, mỗi dòng có ô đen và tối đa 5 số gợi ý. Tạo đề chậm nhất ~6 ms.
+- Máy: số gợi ý hàng ở bên trái, cột ở phía trên (chữ xanh lá trên màn hình tối); lưới 24 đơn vị/ô, đường đậm sau mỗi 5 ô. Ô đen = tô đen, X = dấu gạch chéo.
+- Chuột: trái = tô đen, phải = X; bấm lại cùng loại thì xóa, bấm loại khác lên ô đã có nét thì đổi nét; KÉO chuột để tô/xóa liền nhiều ô (tô chỉ vào ô trống, xóa chỉ ô cùng loại). Nút X nhấn xuống: trái/phải đổi công dụng; nút ô đen hoặc bấm lại nút X thì nhả lên (giống cờ của dò mìn).
+- Sai quá 3 ô (tô đen nhầm ô trắng HOẶC đánh X nhầm ô đen, đang có trên bảng) -> màn hình đỏ 0,7s rồi tự reset (tính là một lần reset). Thắng khi các ô đen khớp đáp án (dấu X không cần); `State.solved.nono = true`, 0,9s sau tự thoát về hộp.
+- Reset: VI giữ nguyên đề, EN đề mới; VI thắng xong máy khóa hẳn, EN vẫn reset được.
+- Phụ đề "game dễ" (chỉ lần thắng đầu): chưa từng đánh X trong ván đó; ở VI thêm: chưa reset lần nào (giống dò mìn).
+
 ## 7. Giả định của Claude, CHƯA được xác nhận (hỏi lại nếu cần)
 
 - Back chỉ có ở cảnh bàn và các cảnh con của nó (thư, hộp, từng món) và ô nhập mã, không có ở cảnh tường/phòng.
@@ -124,10 +147,12 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 8. Việc còn lại
 
-Cần làm tiếp trước: **Giai đoạn 5 (Sudoku)**: logic thuần trong `js/games/sudoku.js` (34 ô gốc, nghiệm duy nhất, giải được bằng quy tắc cơ bản; số gốc tô đỏ; nút 0 là xóa; nhập số bằng nút trên máy hoặc chọn ô rồi gõ phím; nút bút chì hiển thị ứng viên; sai quá 3 ô thì báo đỏ và reset), giao diện SVG vẽ vào `parts.grid` của máy sudoku theo mẫu `minesweeper-ui.js`. Cần thêm nhóm `game-grid` cho kind 'sudoku' trong `drawConsole` (hiện chỉ mine có) và quyết định chỗ đặt nút bút chì (chưa vẽ). Bảng Sudoku VI/EN theo ghi chú mục 6.
+Cần làm tiếp trước: **Giai đoạn 7 (nút vô dụng + X đỏ thành O xanh)**; giai đoạn 6 đã xong (mục 6). Nút vô dụng: xem mục 10 về câu hỏi còn treo; số hiển thị ở `parts.digits` của máy button; X đỏ -> O xanh dùng `parts.lamps` của máy video và `State.solved`.
+
+(Mô tả cũ: nonogram.js, 10x10, giao diện vào `parts.grid`.) Giai đoạn 5 đã xong: xem mục 6.
 
 Các giai đoạn sau:
-3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5. Sudoku · 6. Nonogram (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
+3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5 (Sudoku, xong, đã duyệt). 6. Nonogram (xong, chờ duyệt) (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
 
 Nội dung cần bổ sung sau (người dùng cho phép Claude tự viết tạm): nội dung bức thư VI, các phụ đề VI còn thiếu, nội dung trang 404, `MORE_INFO_URL`, mã EN thật.
 
@@ -139,7 +164,11 @@ python3 tests/test_phase1.py
 python3 tests/test_phase2.py
 python3 tests/test_phase3.py
 python3 tests/test_phase4.py   # ~1 phút
+python3 tests/test_phase5.py
+python3 tests/test_phase6.py
 node tests/test_minesweeper_logic.js
+node tests/test_sudoku_logic.js
+node tests/test_nonogram_logic.js
 ```
 Mỗi test in `PASS`/`FAIL` cho từng phép kiểm tra và dòng `Tổng`. Ảnh chụp lưu ở `/tmp`. Các test dùng trình duyệt headless thật, nên bắt được lỗi bố cục lẫn logic; nhưng cảm giác tốc độ, nhịp hoạt hình vẫn cần người dùng tự xem bằng mắt.
 

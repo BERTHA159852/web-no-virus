@@ -70,9 +70,9 @@ const Devices = {
       rect(gg, 0, 0, 520, 400, 'c-metal');
       const screen = rect(gg, 30, 30, 340, 340, 'c-screen');
       // Chữ tạm trên màn hình; giai đoạn 5-6 sẽ thay bằng chính trò chơi
-      // (dò mìn: trong cảnh chi tiết, lưới chơi phủ lên màn hình nên không cần chữ)
+      // (cảnh chi tiết: trò chơi phủ lên màn hình nên không cần chữ)
       const names = { mine: 'MINESWEEPER', sudoku: 'SUDOKU', nono: 'NONOGRAM' };
-      if (!(kind === 'mine' && detail)) text(gg, 200, 205, names[kind], 24, 'c-screen-text');
+      if (!detail) text(gg, 200, 205, names[kind], 24, 'c-screen-text');
 
       const press = (x, y, r) => circ(gg, x, y, r, 'c-btn');
       const btn = {};
@@ -95,8 +95,12 @@ const Devices = {
         shape(gg, [[X - 11, 189], [X + 11, 189], [X + 11, 211], [X - 11, 211], [X - 11, 189]], 'c-ink-fill');
         btn.cross = press(X, 310, 28);
         glyph(gg, 'M' + (X - 11) + ' 299L' + (X + 11) + ' 321M' + (X + 11) + ' 299L' + (X - 11) + ' 321', 'c-glyph');
-      } else {   // sudoku: nút reset + 10 nút số 0..9 (hai cột, mỗi cột 5 số)
-        btn.reset = press(X, 55, 22);   resetGlyph(X, 55);
+      } else {   // sudoku: nút reset + nút bút chì (hàng trên) + 10 nút số 0..9 (hai cột, mỗi cột 5 số)
+        btn.reset = press(420, 50, 22);   resetGlyph(420, 50);
+        btn.pencil = press(480, 50, 22);
+        // Hình cây bút chì nghiêng: thân + vạch ngăn đầu bút
+        glyph(gg, 'M472 59L474 52L486 40L491 45L479 57Z', 'c-glyph');
+        glyph(gg, 'M474 52L479 57', 'c-glyph');
         btn.nums = [];
         for (let i = 0; i < 10; i++) {
           const x = 420 + Math.floor(i / 5) * 60;
@@ -106,7 +110,7 @@ const Devices = {
         }
       }
       // Nhóm trống nằm trên màn hình: nơi giao diện trò chơi (SVG) được vẽ vào (tọa độ máy)
-      const grid = (detail && kind === 'mine') ? group(gg, 'game-grid') : null;
+      const grid = detail ? group(gg, 'game-grid') : null;
       return { screen: screen, buttons: btn, grid: grid };
     };
 

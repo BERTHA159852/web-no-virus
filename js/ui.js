@@ -3,6 +3,7 @@
      UI.isMobileDevice()  - có phải điện thoại/máy tính bảng không
      UI.subtitle(text)    - hiện phụ đề
      UI.setBack(fn)       - bật/tắt nút Back (và phím Esc)
+     UI.blockBrowserMenus() - chặn menu chuột phải của trình duyệt
      Scenes               - đăng ký và chuyển cảnh
    ============================================================ */
 
@@ -91,6 +92,36 @@ const UI = {
       this._subLocked = false;
       State.unlock();
     }
+  },
+
+  /* ---------- Chặn menu chuột phải và các thao tác chuột "linh tinh" ----------
+     Trình duyệt hiện menu (Back, Reload, Save as...) khi bấm chuột phải vào chỗ trống,
+     rất dễ bật ra khi spam chuột phải trong dò mìn. Ta chặn ở MỌI nơi trên trang.
+     Lưu ý: dò mìn vẫn cắm cờ bằng chuột phải được, vì nó đọc sự kiện mousedown chứ
+     không đọc sự kiện contextmenu. */
+  blockBrowserMenus() {
+    if (this._menusBlocked) return;
+    this._menusBlocked = true;
+    const stop = (e) => e.preventDefault();
+
+    // 1) Menu chuột phải (bắt ở giai đoạn "capture" nên chạy trước mọi thứ khác)
+    document.addEventListener('contextmenu', stop, true);
+    window.addEventListener('contextmenu', stop, true);
+
+    // 2) Phím mở menu: phím ContextMenu và Shift+F10
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) e.preventDefault();
+    }, true);
+
+    // 3) Chuột giữa (cuộn tự động / mở link), kéo thả ảnh/chữ, bôi đen chữ bằng chuột
+    document.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, true);
+    document.addEventListener('auxclick', stop, true);
+    document.addEventListener('dragstart', stop, true);
+    document.addEventListener('selectstart', (e) => {
+      const t = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target;
+      if (t && t.closest && t.closest('input')) return;     // ô nhập mã vẫn bôi đen được
+      e.preventDefault();
+    }, true);
   },
 
   /* ---------- Khởi tạo (gắn sự kiện một lần duy nhất) ---------- */
