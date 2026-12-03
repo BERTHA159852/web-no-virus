@@ -27,6 +27,12 @@ const Config = {
   // Link "More information" ở màn True ending (bổ sung sau)
   MORE_INFO_URL: '',
 
+  // Nút vô dụng (giai đoạn 7)
+  USELESS_VI_START: 0,       // VI: bắt đầu từ 00
+  USELESS_VI_JAM: 19,        // VI: đến 19 thì kẹt; bấm thêm một lần nữa mới hiện phụ đề "bị kẹt"
+  USELESS_EN_START: 48,      // EN: bắt đầu từ 48
+  USELESS_EN_WRAP: 99,       // EN: bấm khi đang ở 99 thì quay về 00 (bấm không giới hạn)
+
   // Thời gian (mili-giây)
   FADE_MS: 300,              // chuyển cảnh mờ dần
   SUBTITLE_MIN_MS: 1000,     // phụ đề hiện tối thiểu

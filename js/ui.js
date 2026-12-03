@@ -3,6 +3,7 @@
      UI.isMobileDevice()  - có phải điện thoại/máy tính bảng không
      UI.subtitle(text)    - hiện phụ đề
      UI.setBack(fn)       - bật/tắt nút Back (và phím Esc)
+     UI.blockBrowserMenus() - chặn menu chuột phải của trình duyệt
      Scenes               - đăng ký và chuyển cảnh
    ============================================================ */
 
@@ -93,6 +94,36 @@ const UI = {
     }
   },
 
+  /* ---------- Chặn menu chuột phải và các thao tác chuột "linh tinh" ----------
+     Trình duyệt hiện menu (Back, Reload, Save as...) khi bấm chuột phải vào chỗ trống,
+     rất dễ bật ra khi spam chuột phải trong dò mìn. Ta chặn ở MỌI nơi trên trang.
+     Lưu ý: dò mìn vẫn cắm cờ bằng chuột phải được, vì nó đọc sự kiện mousedown chứ
+     không đọc sự kiện contextmenu. */
+  blockBrowserMenus() {
+    if (this._menusBlocked) return;
+    this._menusBlocked = true;
+    const stop = (e) => e.preventDefault();
+
+    // 1) Menu chuột phải (bắt ở giai đoạn "capture" nên chạy trước mọi thứ khác)
+    document.addEventListener('contextmenu', stop, true);
+    window.addEventListener('contextmenu', stop, true);
+
+    // 2) Phím mở menu: phím ContextMenu và Shift+F10
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) e.preventDefault();
+    }, true);
+
+    // 3) Chuột giữa (cuộn tự động / mở link), kéo thả ảnh/chữ, bôi đen chữ bằng chuột
+    document.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, true);
+    document.addEventListener('auxclick', stop, true);
+    document.addEventListener('dragstart', stop, true);
+    document.addEventListener('selectstart', (e) => {
+      const t = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target;
+      if (t && t.closest && t.closest('input')) return;     // ô nhập mã vẫn bôi đen được
+      e.preventDefault();
+    }, true);
+  },
+
   /* ---------- Khởi tạo (gắn sự kiện một lần duy nhất) ---------- */
   init() {
     document.getElementById('back-btn')
@@ -128,6 +159,14 @@ const Scenes = {
     const next = this._registry[name];
     if (!next) {
       console.error('Không có cảnh tên: ' + name);
+      // Báo ngay trên màn hình, kèm file nào đã không nạp được / bị lỗi cú pháp
+      const stage = document.getElementById('stage');
+      const box = document.createElement('pre');
+      box.style.cssText = 'padding:2rem;white-space:pre-wrap;font:14px monospace;color:#b00;position:relative;z-index:99;background:#fff';
+      box.textContent = 'Không có cảnh tên: ' + name + '\n\n' +
+        ((window.__loadProblems && window.__loadProblems.length) ? window.__loadProblems.join('\n') :
+          '(Không ghi nhận lỗi nạp file. Thử Ctrl+Shift+R để xóa cache; kiểm tra F12 > Network xem js/scenes/' + name + '.js có trạng thái 200 không.)');
+      stage.appendChild(box);
       return;
     }
 
@@ -141,7 +180,18 @@ const Scenes = {
       UI.setBack(null);
       stage.innerHTML = '';
       this.current = next;
-      next.enter(stage, ctx);
+      try {
+        next.enter(stage, ctx);
+      } catch (err) {
+        // Cảnh bị lỗi (thường do thiếu file .js): báo rõ trên màn hình thay vì đứng im
+        console.error('Lỗi khi vào cảnh "' + name + '":', err);
+        const box = document.createElement('pre');
+        box.style.cssText = 'padding:2rem;white-space:pre-wrap;font:14px monospace;color:#b00';
+        box.textContent = 'Lỗi khi vào cảnh "' + name + '":\n' + (err && err.message) +
+          '\n\n(Thường do thiếu file .js hoặc index.html/JS lệch phiên bản. Bấm F12 > Console để xem chi tiết.)';
+        stage.innerHTML = '';
+        stage.appendChild(box);
+      }
       stage.classList.remove('fading');
 
       setTimeout(() => {
