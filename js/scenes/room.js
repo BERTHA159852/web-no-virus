@@ -68,7 +68,6 @@ Scenes.register('room', {
       if (this._state === 'item' && this._item === 'nono') this._closeItem();       // thắng: tự thoát
     });   // máy Nonogram (giai đoạn 6)
     this._button = UselessUI.create(dev.items.button.parts, dev.setDigits);   // nút vô dụng (giai đoạn 7)
-<<<<<<< HEAD
     // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game.
     //   VI: hết 7s chữ giữ chỗ -> màn nhiễu + 404.
     //   EN: video chạy vài giây, máy rè hỏng -> camera lùi ra khỏi phòng -> True ending (xem _enEnding)
@@ -76,11 +75,8 @@ Scenes.register('room', {
       if (State.lang === 'en') this._enEnding();
       else Scenes.go('endingVI', null, { instant: true });
     });
-
-=======
     // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game; hết 7s chữ giữ chỗ -> màn nhiễu + 404 (VI)
     this._video = VideoUI.create(dev.items.video.parts, () => Scenes.go('endingVI', null, { instant: true }));
->>>>>>> c2646e2e2aa30fc6b6a244f812db9bf241b04771
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
     refs.boxHit.addEventListener('click', () => this._clickBox());
