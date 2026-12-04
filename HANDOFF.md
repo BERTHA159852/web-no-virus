@@ -124,7 +124,7 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 - Máy video 640x310: màn hình 16:9 (480x270) bên trái; cột phải có 3 đèn + nút PHÁT (tam giác) ở dưới. Trong khay thu nhỏ 0,6 lần (đã dời dây cáp). `parts` của video: `{screen, lamps, play, grid}` (`grid` chỉ có ở cảnh chi tiết).
 - `VideoUI.create(parts, onEnd)` (`games/video-ui.js`): nút PHÁT luôn trông bấm được (lún xuống) nhưng CHỈ có tác dụng khi `State.solved` đủ 3 game. VI: khóa tương tác (kể cả Back/Esc), hiện `<Placeholder>` + `The access code to the English is <Config.EN_ACCESS_CODE>` trong `VIDEO_PLACEHOLDER_MS` (7s), rồi gọi `onEnd` -> `Scenes.go('endingVI', null, {instant:true})`. EN: bấm PHÁT chưa làm gì (video EN ở giai đoạn 9/10).
 - `Scenes.go(name, ctx, opts)`: thêm `opts.instant` = chuyển cảnh tức thì không mờ.
-- Cảnh `endingVI` (`scenes/ending-vi.js`): nền đen + hạt nhiễu xám tối (canvas, ~20 lần/giây, không chói) + code ngẫu nhiên chạy 120 dòng/giây trong `JUMPSCARE_MS` (2,6s). Dòng ẩn "How did you manage to read this line?" chèn đúng một lần ở ms 1000, hiện ~0,4s. Sau đó trang 404 tiếng Anh (nội dung TẠM do Claude viết, không có nút; tải lại trang để chơi lại). Giả định: màn nhiễu phủ TOÀN màn hình (không nằm trong màn hình nhỏ của máy video).
+- Cảnh `endingVI` (`scenes/ending-vi.js`): nền đen + hạt nhiễu xám tối (canvas, ~20 lần/giây, không chói) + code ngẫu nhiên chạy 120 dòng/giây trong `JUMPSCARE_MS` (2,6s). Dòng ẩn "How did you manage to read this line?" chèn đúng một lần ở ms 1000, hiện ~0,4s. Sau đó trang 404 giống trang lỗi mặc định của LiteSpeed (theo ảnh người dùng gửi: "404 / Not Found / The resource requested could not be found on this server!" + thanh chân trang xám; tiêu đề tab đổi thành `404 Not Found`; không có nút; tải lại trang để chơi lại). Giả định: màn nhiễu phủ TOÀN màn hình (không nằm trong màn hình nhỏ của máy video).
 - Chưa làm: video thật (thay phần chữ giữ chỗ trong `start()` của video-ui.js), phần EN, âm thanh.
 
 ### Dò mìn (giai đoạn 4, theo yêu cầu người dùng)
@@ -203,7 +203,7 @@ Mỗi test in `PASS`/`FAIL` cho từng phép kiểm tra và dòng `Tổng`. Ản
 - **Nút vô dụng (giai đoạn 7)**: số 99 quay về 0 vì không thiết kế được số 3 chữ số. Ý ngoài hộp: con người không sống mãi; bấm không giới hạn, như lời chúc sống lâu. Không có giới hạn số lần bấm.
   - Đã rõ: quay về 0 chỉ áp dụng cho EN; VI kẹt ở 19 (xem mục 6).
 - **Lá thư**: không có thật, chỉ là màn giới thiệu của không gian đó.
-- **Trang 404**: viết tiếng Anh, coi như lỗi thật, báo dead end / ngõ cụt; không có gì để khám phá.
+- **Trang 404**: giống trang lỗi LiteSpeed thật (người dùng gửi ảnh mẫu), tiếng Anh; không có gì để khám phá.
 - **Tiêu đề "Untitled"**, đồ họa đơn sơ, không lưu trạng thái: chủ đích. Không gian chưa hoàn thiện, là lý do tạo ra hai phiên bản và cốt truyện.
 - **Link More information** bằng tiếng Việt: là lời tâm sự với mẹ; người khác vẫn có thể dịch.
 - **Dòng code ẩn** "How did you manage to read this line?" ở màn code VI (giai đoạn 8), chỉ hiện dưới nửa giây.

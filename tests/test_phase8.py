@@ -101,7 +101,7 @@ with sync_playwright() as p:
         check("Dòng ẩn hiện dưới nửa giây", dur < 0.5, f"{dur:.2f}s")
     page.screenshot(path="/tmp/p8_404.png")
     t404 = page.inner_text(".e404")
-    check("Trang 404 có '404' và 'Not Found'", "404" in t404 and "Not Found" in t404, t404.replace("\n", " | "))
+    check("Trang 404 có 404, Not Found, LiteSpeed", "404" in t404 and "Not Found" in t404 and "LiteSpeed" in t404 and page.title() == "404 Not Found", t404.replace("\n", " | "))
     check("Trang 404: không còn khóa kẹt gây lỗi (không có nút nào)", page.locator("button:visible").count() == 0)
     page.keyboard.press("Escape"); time.sleep(0.2)
     check("404: Esc không làm gì", page.evaluate("!!document.querySelector('.e404')"))

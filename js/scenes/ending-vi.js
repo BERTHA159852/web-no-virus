@@ -6,7 +6,7 @@
    - Nền đen, hạt nhiễu mờ + các dòng code chạy rất nhanh. Không nhấp nháy toàn màn hình.
    - Giữa đống code có DUY NHẤT một dòng "How did you manage to read this line?",
      chỉ hiện chưa đầy nửa giây (tối đa ~0,4 giây).
-   - Trang 404 viết bằng tiếng Anh, coi như lỗi thật, báo ngõ cụt. Không có nút nào:
+   - Trang 404 giống hệt trang lỗi mặc định của máy chủ LiteSpeed (theo ảnh người dùng gửi). Không có nút nào:
      muốn chơi lại chỉ có thể tải lại trang.
    ============================================================ */
 
@@ -96,12 +96,20 @@ Scenes.register('endingVI', {
     this._raf = requestAnimationFrame(frame);
   },
 
+  // Trang 404 giống trang lỗi mặc định của máy chủ LiteSpeed (theo ảnh mẫu của người dùng)
   _show404(stage) {
+    document.title = '404 Not Found';   // tiêu đề tab giống trang lỗi thật
     stage.innerHTML =
       '<div class="e404">' +
+      '<div class="e404-main">' +
       '<h1>404</h1>' +
       '<h2>Not Found</h2>' +
-      '<p>The page you are looking for does not exist. This is a dead end: there is nothing left to explore here.</p>' +
+      '<p>The resource requested could not be found on this server!</p>' +
+      '</div>' +
+      '<div class="e404-foot">' +
+      '<p>Proudly powered by <a>LiteSpeed Web Server</a></p>' +
+      '<p>Please be advised that LiteSpeed Technologies Inc. is not a web hosting company and, as such, has no control over content found on this site.</p>' +
+      '</div>' +
       '</div>';
   },
 
