@@ -101,14 +101,7 @@ Scenes.register('room', {
     if (this._mine) this._mine.dispose();
     if (this._sudoku) this._sudoku.dispose();
     if (this._nono) this._nono.dispose();
-<<<<<<< HEAD
-    if (this._button) this._button.dispose();
-=======
-<<<<<<< HEAD
-    if (this._button) this._button.dispose();
-=======
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
+
     while (this._locks > 0) this._unlock();
   },
 
