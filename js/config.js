@@ -39,6 +39,15 @@ const Config = {
   JUMPSCARE_LINE_AT_MS: 1000,   // dòng code ẩn xuất hiện ở mili-giây thứ mấy của màn nhiễu
   JUMPSCARE_LINES_PER_SEC: 120, // tốc độ code chạy (dòng/giây); cao hơn = nhanh hơn, dòng ẩn hiện ngắn hơn (hiện ~0,3 giây)
 
+  // Kết thúc tuyến EN (video tạm -> máy rè -> rời phòng -> True ending)
+  EN_VIDEO_PLAY_MS: 4000,       // video EN chạy bao lâu thì máy bắt đầu rè (khi có video thật: xem video-ui.js)
+  EN_VIDEO_GLITCH_MS: 1600,     // máy rè, lỗi trong bao lâu
+  EN_VIDEO_DEAD_MS: 700,        // màn hình tắt hẳn bao lâu trước khi camera trở lại góc bao quát phòng
+  EN_LEAVE_DELAY_MS: 600,       // từ lúc hiện phụ đề "What a useless room..." đến lúc camera bắt đầu lùi ra
+  EN_LEAVE_MS: 2800,            // camera lùi từ căn phòng ra phía cánh cửa mất bao lâu
+  EN_LEAVE_HOLD_MS: 900,        // dừng lại ở góc nhìn cánh cửa bao lâu rồi mới hiện True ending
+  END_EN_STEP_MS: 1800,         // màn True ending: khoảng cách giữa lúc hiện từng dòng (tiêu đề -> câu chữ -> More information)
+
   // Thời gian (mili-giây)
   FADE_MS: 300,              // chuyển cảnh mờ dần
   SUBTITLE_MIN_MS: 1000,     // phụ đề hiện tối thiểu

@@ -29,6 +29,18 @@ I18N.en = {
       nono: 'Nonogram game console?',
       button: 'A... useless button?'
     },
-    uselessWhy: "It's such a useless button, why am I wasting my time on it?"
+    uselessWhy: "It's such a useless button, why am I wasting my time on it?",
+    // Bấm PHÁT khi đã giải đủ 3 game
+    finished: "It seems like I've finished it.",
+    // Sau khi máy video rè hỏng, camera trở lại góc bao quát phòng
+    leave: "What a useless room. Let's get rid of it."
+  },
+
+  // Màn True ending (hiện sau khi rời phòng)
+  ending: {
+    title: 'True ending',
+    quote: 'How was this space created? No one knows, or perhaps the creator had a way of conveying it to those who needed it? Or perhaps, it has always existed as it is, unknown and uncared for, and will eventually be forgotten by the very person who created it',
+    more: 'More information:',
+    linkEmpty: '(link)'    // hiện tạm cho đến khi bạn điền Config.MORE_INFO_URL
   }
 };

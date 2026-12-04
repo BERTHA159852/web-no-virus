@@ -264,3 +264,22 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
 .e404-foot p { margin: 0 0 14px; }
 .e404-foot p:last-child { margin-bottom: 0; }
 .e404-foot a { color: #fff; text-decoration: underline; }
+
+/* ---------- Màn True ending (tuyến EN) ---------- */
+.end-en {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6vh 6vw;
+}
+.end-en-box { max-width: 40rem; text-align: center; }
+.ee-part { opacity: 0; transition: opacity 1200ms ease; }
+.ee-part.show { opacity: 1; }
+.ee-title { margin: 0 0 1.6rem; font-size: 2rem; font-weight: 400; letter-spacing: 0.12em; }
+.ee-quote { margin: 0 0 2.4rem; font-size: 1.15rem; line-height: 1.8; font-style: italic; }
+.ee-more { margin: 0; font-size: 1rem; color: var(--ink-soft); }
+.ee-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+.ee-link-empty { text-decoration: none; color: var(--ink-soft); }

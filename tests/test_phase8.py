@@ -111,7 +111,8 @@ with sync_playwright() as p:
     open_video(page)
     solve(page, "['mine','sudoku','nono']")
     press_play(page); time.sleep(0.6)
-    check("EN: bấm PHÁT chưa làm gì (video EN làm ở giai đoạn sau)", grid_text(page) == "" and page.evaluate("document.getElementById('blocker').hidden"))
+    # (Luồng EN đầy đủ: video tạm, rè, rời phòng, True ending được kiểm ở test_phase9.py)
+    check("EN: bấm PHÁT hiện phụ đề 'It seems like I've finished it.' và khóa tương tác", page.inner_text("#subtitle") == "It seems like I've finished it." and not page.evaluate("document.getElementById('blocker').hidden"))
 
     check("Không có lỗi JS", not errs, "; ".join(errs))
     b.close()

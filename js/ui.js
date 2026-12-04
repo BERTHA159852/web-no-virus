@@ -67,10 +67,7 @@ const UI = {
       this._subLocked = true;
     }
 
-    const hold = Config.SUBTITLE_EXTRA_MS + Math.min(
-      Config.SUBTITLE_MAX_MS,
-      Math.max(Config.SUBTITLE_MIN_MS, 700 + text.length * Config.SUBTITLE_MS_PER_CHAR)
-    );
+    const hold = this._subtitleHold(text);
 
     this._subTimers.push(setTimeout(() => {
       el.style.transitionDuration = Config.SUBTITLE_FADE_MS + 'ms';
@@ -80,6 +77,19 @@ const UI = {
     this._subTimers.push(setTimeout(() => {
       this._clearSubtitle();
     }, hold + Config.SUBTITLE_FADE_MS));
+  },
+
+  // Thời gian phụ đề đứng yên (chưa tính nhạt dần), có kéo dài thêm
+  _subtitleHold(text) {
+    return Config.SUBTITLE_EXTRA_MS + Math.min(
+      Config.SUBTITLE_MAX_MS,
+      Math.max(Config.SUBTITLE_MIN_MS, 700 + text.length * Config.SUBTITLE_MS_PER_CHAR)
+    );
+  },
+
+  // Tổng thời gian từ lúc phụ đề hiện đến lúc nhạt hẳn (để các cảnh khác biết đợi bao lâu)
+  subtitleDuration(text) {
+    return this._subtitleHold(text) + Config.SUBTITLE_FADE_MS;
   },
 
   _clearSubtitle() {
