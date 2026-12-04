@@ -178,8 +178,10 @@ const SudokuUI = {
         if (S.sel >= 0) {
           if (e.key === 'ArrowUp') r = Math.max(0, r - 1);
           if (e.key === 'ArrowDown') r = Math.min(8, r + 1);
-          if (e.key === 'ArrowLeft') c = Math.max(0, c - 1);
-          if (e.key === 'ArrowRight') c = Math.min(8, c + 1);
+          // Trái/phải nối vòng: ở cột cuối bấm phải thì sang cột đầu của hàng dưới,
+          // ở cột đầu bấm trái thì sang cột cuối của hàng trên (ô cuối <-> ô đầu nối với nhau)
+          if (e.key === 'ArrowLeft') { s = (s + SU.N - 1) % SU.N; r = Math.floor(s / 9); c = s % 9; }
+          if (e.key === 'ArrowRight') { s = (s + 1) % SU.N; r = Math.floor(s / 9); c = s % 9; }
         }
         S.sel = r * 9 + c; paint();
       } else handled = false;

@@ -16,6 +16,8 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 - **Giai đoạn 3-5 đã được người dùng duyệt. Giai đoạn 6 (Nonogram) đã code xong và qua kiểm thử tự động (CHƯA được duyệt bằng mắt).**
 - **Giai đoạn 7 (nút vô dụng đếm số + X đỏ -> O xanh) đã code xong và qua kiểm thử tự động `test_phase7.py` 40 (CHƯA được duyệt bằng mắt).** Câu hỏi 'quay về 0' đã được người dùng trả lời (xem mục 6, 'Nút vô dụng').
 - **Giai đoạn 8 (phần 1) đã code xong và qua kiểm thử `test_phase8.py` 22 (CHƯA được duyệt bằng mắt):** đèn O đổi từ xanh nước sang XANH LỤC; máy video có nút PHÁT (chỉ chạy khi đủ 3 game) và màn hình 16:9 cho video điện thoại quay ngang; chữ giữ chỗ 7s -> màn nhiễu + code chạy nhanh (có dòng ẩn) -> trang 404 (chỉ tuyến VI). Mã EN tạm đổi thành `xxLyraxx`. Xem mục 6 'Video + kết thúc VI'.
+- **CHEAT TẠM (`js/cheats.js`, kiểm thử bằng `tests/test_cheats.py`): CẦN XÓA khi xong** (xóa file + dòng `<script src="js/cheats.js">` trong index.html + test_cheats.py; không file nào khác tham chiếu). F2 = tự giải mini game đang mở (giả lập chuột, đi đúng luồng thắng), F3 = đánh dấu cả 3 game đã giải ngay để thử nút PHÁT.
+- Sudoku (đã thêm, tính năng thật, KHÔNG phải cheat): phím mũi tên trái/phải nối vòng: ở cột cuối bấm phải sang cột đầu hàng dưới, ở cột đầu bấm trái sang cột cuối hàng trên; ô cuối <-> ô đầu nối với nhau. Lên/xuống không nối vòng.
 - **Việc tiếp theo:** video thật thay chữ giữ chỗ (khi người dùng quay xong) và video EN (giai đoạn 9/10); sau đó giai đoạn 9.
 - Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
 - Chưa làm: video (phát khi cả 3 đèn O), kết thúc VI, tuyến EN đầy đủ, âm thanh. Máy video mới chỉ có VỎ + 3 đèn đổi X -> O. Dò mìn, Sudoku và Nonogram đã chơi được.
@@ -185,6 +187,7 @@ python3 tests/test_phase5.py
 python3 tests/test_phase6.py
 python3 tests/test_phase7.py
 python3 tests/test_phase8.py   # ~15 giây
+python3 tests/test_cheats.py   # cheat + mũi tên Sudoku (xóa cùng cheats.js)
 node tests/test_minesweeper_logic.js
 node tests/test_sudoku_logic.js
 node tests/test_nonogram_logic.js
