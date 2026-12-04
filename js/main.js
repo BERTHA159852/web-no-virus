@@ -19,12 +19,6 @@
     return;
   }
 
-  // Kiểm tra đủ file JS đã nạp (thiếu file là lỗi hay gặp khi chép/đẩy lên thiếu)
-  const need = ['Config', 'State', 'I18N', 'UI', 'Draw', 'Camera', 'Art', 'Devices', 'Minesweeper', 'MineUI',
-                'Sudoku', 'SudokuUI', 'Nonogram', 'NonoUI', 'UselessUI'];
-  const missing = need.filter((n) => { try { return typeof eval(n) === 'undefined'; } catch (e) { return true; } });
-  if (missing.length) console.error('THIẾU file JS, chưa nạp được: ' + missing.join(', '));
-
   UI.init();
   Scenes.go('start');
 })();

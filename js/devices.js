@@ -52,22 +52,32 @@ const Devices = {
     const allDigits = [];    // bảng số của nút vô dụng (bản thu nhỏ trong khay + bản cảnh chi tiết)
     const videoLamps = [];   // mỗi lần vẽ máy video thêm một bộ 3 đèn (khay + cảnh chi tiết)
 
-    // Máy phát video: 640 x 220. Bên phải có 3 đèn tín hiệu, mỗi đèn một dấu X đỏ
-    const drawVideo = (gg) => {
-      rect(gg, 0, 0, 640, 220, 'c-metal');
-      rect(gg, 20, 20, 400, 180, 'c-screen');
-      shape(gg, [[40, 40], [130, 40], [40, 110], [40, 40]], 'c-glare');
+    // Máy phát video: 640 x 310. Màn hình tỉ lệ 16:9 (480 x 270) cho vừa video điện thoại quay ngang.
+    // Cột bên phải: 3 đèn tín hiệu (mỗi đèn một dấu X đỏ) + nút PHÁT ở dưới.
+    // detail = true khi vẽ cho cảnh chi tiết (bản thu nhỏ trong khay không có lớp chữ/video).
+    const drawVideo = (gg, detail) => {
+      const CX = 570;   // tâm cột bên phải
+      rect(gg, 0, 0, 640, 310, 'c-metal');
+      const screen = rect(gg, 20, 20, 480, 270, 'c-screen');
+      shape(gg, [[40, 40], [150, 40], [40, 120], [40, 40]], 'c-glare');
       const lamps = [55, 110, 165].map((y) => {
-        const lamp = circ(gg, 520, y, 24, 'c-lamp');
-        const x1 = shape(gg, [[507, y - 13], [533, y + 13]], 'c-x-red');
-        const x2 = shape(gg, [[533, y - 13], [507, y + 13]], 'c-x-red');
-        // Dấu O xanh (giai đoạn 7): ẩn sẵn, hiện khi mini game tương ứng được giải
-        const o = Draw.path(gg, Draw.circle(520, y, 13), 'ns c-o-blue');
+        const lamp = circ(gg, CX, y, 24, 'c-lamp');
+        const x1 = shape(gg, [[CX - 13, y - 13], [CX + 13, y + 13]], 'c-x-red');
+        const x2 = shape(gg, [[CX + 13, y - 13], [CX - 13, y + 13]], 'c-x-red');
+        // Dấu O xanh lục (giai đoạn 7): ẩn sẵn, hiện khi mini game tương ứng được giải
+        const o = Draw.path(gg, Draw.circle(CX, y, 13), 'ns c-o-green');
         o.style.display = 'none';
-        return { cx: 520, cy: y, lamp: lamp, x1: x1, x2: x2, o: o };
+        return { cx: CX, cy: y, lamp: lamp, x1: x1, x2: x2, o: o };
       });
       videoLamps.push(lamps);   // nhớ cả bản thu nhỏ trong khay lẫn bản ở cảnh chi tiết
-      return { lamps: lamps };
+
+      // Nút PHÁT (giai đoạn 8): hình tam giác. Chỉ có tác dụng khi cả 3 mini game đã giải (xem video-ui.js)
+      const play = circ(gg, CX, 245, 30, 'c-btn');
+      shape(gg, [[CX - 8, 230], [CX + 14, 245], [CX - 8, 260], [CX - 8, 230]], 'c-ink-fill');
+
+      // Nhóm trống nằm trên màn hình: nơi video-ui.js vẽ chữ giữ chỗ / video vào (tọa độ máy)
+      const grid = detail ? group(gg, 'game-grid') : null;
+      return { screen: screen, lamps: lamps, play: play, grid: grid };
     };
 
     // Máy chơi game: 520 x 400. Màn hình VUÔNG bên trái (340 x 340, đủ chỗ cho lưới 16x16),
@@ -144,13 +154,13 @@ const Devices = {
     rect(interior, ox + 170, 140, 1260, 620, 'c-tray-in');
 
     // Dây nối từ máy video xuống 3 máy game (vẽ trước để nằm dưới các máy)
-    [[620, 403], [800, 692], [980, 981]].forEach((c) => {
-      glyph(interior, 'M' + (ox + c[0]) + ' 356V396H' + (ox + c[1]) + 'V430', 'c-cable');
+    [[640, 403], [800, 692], [960, 981]].forEach((c) => {
+      glyph(interior, 'M' + (ox + c[0]) + ' 361V396H' + (ox + c[1]) + 'V430', 'c-cable');
     });
 
     const items = {};
     const layout = {
-      video:  { x: 544,  y: 180, s: 0.8, w: 512, h: 176, draw: drawVideo },
+      video:  { x: 608,  y: 175, s: 0.6, w: 384, h: 186, draw: (g, d) => drawVideo(g, d) },
       mine:   { x: 284,  y: 430, s: 0.46, w: 239, h: 184, draw: (g, d) => drawConsole(g, 'mine', d) },
       sudoku: { x: 573,  y: 430, s: 0.46, w: 239, h: 184, draw: (g, d) => drawConsole(g, 'sudoku', d) },
       nono:   { x: 862,  y: 430, s: 0.46, w: 239, h: 184, draw: (g, d) => drawConsole(g, 'nono', d) },
@@ -159,7 +169,7 @@ const Devices = {
 
     // Cảnh chi tiết: mỗi món phóng to giữa màn hình trong vùng riêng
     const detail = {
-      video:  { s: 2.2, w: 640, h: 220 },
+      video:  { s: 2.2, w: 640, h: 310 },
       mine:   { s: 2.1, w: 520, h: 400 },
       sudoku: { s: 2.1, w: 520, h: 400 },
       nono:   { s: 2.1, w: 520, h: 400 },

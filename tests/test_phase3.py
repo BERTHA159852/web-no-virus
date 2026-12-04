@@ -118,7 +118,7 @@ with sync_playwright() as p:
     # ======== TUYẾN EN ========
     page.reload(); page.wait_for_selector("#btn-start")
     page.click("#btn-lang"); page.click("[data-lang=en]")
-    page.fill("#gate-input", "Mama49"); page.keyboard.press("Enter")
+    page.fill("#gate-input", "xxLyraxx"); page.keyboard.press("Enter")
     to_table(page); wait_free(page)
 
     click_el(page, ".box .hit"); time.sleep(0.4)

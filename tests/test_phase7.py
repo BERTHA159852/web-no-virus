@@ -26,7 +26,7 @@ def to_box(page, lang):
     page.goto(URL); page.wait_for_selector("#btn-start")
     if lang == "en":
         page.click("#btn-lang"); page.click("[data-lang=en]")
-        page.fill("#gate-input", "Mama49"); page.keyboard.press("Enter")
+        page.fill("#gate-input", "xxLyraxx"); page.keyboard.press("Enter")
     page.click("#btn-start"); page.wait_for_selector("#art")
     wait_state(page, "wall"); wait_free(page)
     click_el(page, ".door .hit"); wait_state(page, "room"); wait_free(page)
@@ -89,8 +89,8 @@ with sync_playwright() as p:
     click_el(page, ".item-button .hit"); wait_state(page, "item"); wait_free(page); back(page)
     check("Đèn: cả 3 thành O", all(lamp_state(page, i) == ["none", ""] for i in range(3)))
     # bản thu nhỏ trong khay cũng đổi
-    tray = page.evaluate("document.querySelectorAll('.item-video .c-o-blue').length")
-    shown = page.evaluate("Array.from(document.querySelectorAll('.item-video .c-o-blue')).filter(e=>e.style.display!=='none').length")
+    tray = page.evaluate("document.querySelectorAll('.item-video .c-o-green').length")
+    shown = page.evaluate("Array.from(document.querySelectorAll('.item-video .c-o-green')).filter(e=>e.style.display!=='none').length")
     check("Đèn: bản thu nhỏ trong khay có 3 O xanh hiện", tray == 3 and shown == 3, f"{tray}/{shown}")
     page.screenshot(path="/tmp/phase7_vi_box.png")
 

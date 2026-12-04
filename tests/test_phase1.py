@@ -66,7 +66,7 @@ with sync_playwright() as p:
 
     # Đúng mã bằng phím Enter
     page.click("#btn-lang"); page.click("[data-lang=en]")
-    page.fill("#gate-input", "Mama49")
+    page.fill("#gate-input", "xxLyraxx")
     page.keyboard.press("Enter")
     check("Đúng mã (Enter): chuyển sang EN", page.evaluate("State.lang") == "en" and page.evaluate("State.enUnlocked"))
     check("Đúng mã: nhãn LANGUAGE: EN", "EN" in page.inner_text("#btn-lang"))

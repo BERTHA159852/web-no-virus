@@ -35,7 +35,7 @@ def enter(page, lang):
     page.goto(URL); page.wait_for_selector("#btn-start")
     if lang == "en":
         page.click("#btn-lang"); page.click("[data-lang=en]")
-        page.fill("#gate-input", "Mama49"); page.keyboard.press("Enter")
+        page.fill("#gate-input", "xxLyraxx"); page.keyboard.press("Enter")
     page.click("#btn-start"); page.wait_for_selector("#art")
     wait_state(page, "wall"); wait_free(page)
     click_el(page, ".door .hit"); wait_state(page, "room"); wait_free(page)

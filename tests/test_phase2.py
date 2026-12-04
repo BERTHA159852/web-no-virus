@@ -113,7 +113,7 @@ with sync_playwright() as p:
 
     # ======== TUYẾN EN ========
     page.click("#btn-lang"); page.click("[data-lang=en]")
-    page.fill("#gate-input", "Mama49"); page.keyboard.press("Enter")
+    page.fill("#gate-input", "xxLyraxx"); page.keyboard.press("Enter")
     page.click("#btn-start"); page.wait_for_selector("#art")
     time.sleep(0.5)
     check("EN: phụ đề mở đầu hiện lúc vẽ", page.inner_text("#subtitle") == "Where am I, and who am I?")

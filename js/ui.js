@@ -154,25 +154,27 @@ const Scenes = {
     this._registry[name] = scene;
   },
 
-  go(name, ctx) {
+  // opts.instant = true: chuyển NGAY, không mờ dần (dùng cho jumpscare)
+  go(name, ctx, opts) {
     if (this.busy) return;
     const next = this._registry[name];
     if (!next) {
       console.error('Không có cảnh tên: ' + name);
-      // Báo ngay trên màn hình, kèm file nào đã không nạp được / bị lỗi cú pháp
-      const stage = document.getElementById('stage');
-      const box = document.createElement('pre');
-      box.style.cssText = 'padding:2rem;white-space:pre-wrap;font:14px monospace;color:#b00;position:relative;z-index:99;background:#fff';
-      box.textContent = 'Không có cảnh tên: ' + name + '\n\n' +
-        ((window.__loadProblems && window.__loadProblems.length) ? window.__loadProblems.join('\n') :
-          '(Không ghi nhận lỗi nạp file. Thử Ctrl+Shift+R để xóa cache; kiểm tra F12 > Network xem js/scenes/' + name + '.js có trạng thái 200 không.)');
-      stage.appendChild(box);
+      return;
+    }
+    const stage = document.getElementById('stage');
+
+    if (opts && opts.instant) {
+      if (this.current && this.current.exit) this.current.exit();
+      UI.setBack(null);
+      stage.innerHTML = '';
+      this.current = next;
+      next.enter(stage, ctx);
       return;
     }
 
     this.busy = true;
     State.lock();
-    const stage = document.getElementById('stage');
     stage.classList.add('fading');
 
     setTimeout(() => {
@@ -180,18 +182,7 @@ const Scenes = {
       UI.setBack(null);
       stage.innerHTML = '';
       this.current = next;
-      try {
-        next.enter(stage, ctx);
-      } catch (err) {
-        // Cảnh bị lỗi (thường do thiếu file .js): báo rõ trên màn hình thay vì đứng im
-        console.error('Lỗi khi vào cảnh "' + name + '":', err);
-        const box = document.createElement('pre');
-        box.style.cssText = 'padding:2rem;white-space:pre-wrap;font:14px monospace;color:#b00';
-        box.textContent = 'Lỗi khi vào cảnh "' + name + '":\n' + (err && err.message) +
-          '\n\n(Thường do thiếu file .js hoặc index.html/JS lệch phiên bản. Bấm F12 > Console để xem chi tiết.)';
-        stage.innerHTML = '';
-        stage.appendChild(box);
-      }
+      next.enter(stage, ctx);
       stage.classList.remove('fading');
 
       setTimeout(() => {

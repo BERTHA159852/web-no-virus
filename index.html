@@ -6,15 +6,6 @@
   <title>Untitled</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenes.css">
-  <script>
-    /* Ghi lại file JS nào không nạp được / bị lỗi cú pháp, để báo rõ nếu một cảnh không đăng ký được */
-    window.__loadProblems = [];
-    window.addEventListener('error', function (e) {
-      var t = e.target;
-      if (t && t.tagName === 'SCRIPT') window.__loadProblems.push('Không nạp được file: ' + t.getAttribute('src'));
-      else window.__loadProblems.push((e.message || 'Lỗi') + (e.filename ? '  (' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ')' : '  (mở F12 > Console để biết file nào)'));
-    }, true);
-  </script>
 </head>
 <body>
   <div id="app">
@@ -49,16 +40,11 @@
   <script src="js/games/sudoku-ui.js"></script>
   <script src="js/games/nonogram.js"></script>
   <script src="js/games/nonogram-ui.js"></script>
-<<<<<<< HEAD
   <script src="js/games/useless-ui.js"></script>
-=======
-<<<<<<< HEAD
-  <script src="js/games/useless-ui.js"></script>
-=======
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
+  <script src="js/games/video-ui.js"></script>
   <script src="js/scenes/start.js"></script>
   <script src="js/scenes/room.js"></script>
+  <script src="js/scenes/ending-vi.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

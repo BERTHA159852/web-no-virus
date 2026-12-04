@@ -19,7 +19,7 @@ const Config = {
   // Mã mở khóa tuyến tiếng Anh: chỉ gồm chữ thường, chữ hoa, số; tối đa 8 ký tự;
   // PHÂN BIỆT hoa/thường.
   // >>> ĐÂY LÀ MÃ TẠM. Hãy đổi thành mã thật có trong món quà của bạn. <<<
-  EN_ACCESS_CODE: 'Mama49',
+  EN_ACCESS_CODE: 'xxLyraxx',
 
   // Độ dài tối đa của ô nhập mã (khớp với quy định "tối đa 8 ký tự")
   CODE_MAX_LENGTH: 8,
@@ -32,6 +32,12 @@ const Config = {
   USELESS_VI_JAM: 19,        // VI: đến 19 thì kẹt; bấm thêm một lần nữa mới hiện phụ đề "bị kẹt"
   USELESS_EN_START: 48,      // EN: bắt đầu từ 48
   USELESS_EN_WRAP: 99,       // EN: bấm khi đang ở 99 thì quay về 00 (bấm không giới hạn)
+
+  // Video + kết thúc VI (giai đoạn 8)
+  VIDEO_PLACEHOLDER_MS: 7000,   // thời gian chữ giữ chỗ hiện trên máy video (khi bạn quay xong video thì thay bằng video thật)
+  JUMPSCARE_MS: 2600,           // thời gian màn nhiễu + code chạy nhanh trước khi hiện trang 404
+  JUMPSCARE_LINE_AT_MS: 1000,   // dòng code ẩn xuất hiện ở mili-giây thứ mấy của màn nhiễu
+  JUMPSCARE_LINES_PER_SEC: 120, // tốc độ code chạy (dòng/giây); cao hơn = nhanh hơn, dòng ẩn hiện ngắn hơn (hiện ~0,3 giây)
 
   // Thời gian (mili-giây)
   FADE_MS: 300,              // chuyển cảnh mờ dần

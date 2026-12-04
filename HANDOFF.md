@@ -14,22 +14,11 @@ Spec gốc của người dùng: `docs/cmsn.docx` (tiếng Việt).
 - Kiểm thử tự động (Playwright + Chromium): `test_phase1.py` 39, `test_phase2.py` 32, `test_phase3.py` 63, `test_phase4.py` 43, `test_phase5.py` 43, `test_phase6.py` 33 (trình duyệt), `test_minesweeper_logic.js` 22, `test_sudoku_logic.js` 14, `test_nonogram_logic.js` 15 (Node, logic thuần), đều đạt.
 - **Giai đoạn 5 (Sudoku) đã code xong và qua kiểm thử tự động (CHƯA được người dùng duyệt bằng mắt).** Kèm theo: chặn menu chuột phải của trình duyệt trên toàn trang.
 - **Giai đoạn 3-5 đã được người dùng duyệt. Giai đoạn 6 (Nonogram) đã code xong và qua kiểm thử tự động (CHƯA được duyệt bằng mắt).**
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
 - **Giai đoạn 7 (nút vô dụng đếm số + X đỏ -> O xanh) đã code xong và qua kiểm thử tự động `test_phase7.py` 40 (CHƯA được duyệt bằng mắt).** Câu hỏi 'quay về 0' đã được người dùng trả lời (xem mục 6, 'Nút vô dụng').
-- **Việc tiếp theo: giai đoạn 8** (video + kết thúc VI: jumpscare, trang 404). Khi cả 3 đèn là O xanh thì video mới được phát (chưa làm).
+- **Giai đoạn 8 (phần 1) đã code xong và qua kiểm thử `test_phase8.py` 22 (CHƯA được duyệt bằng mắt):** đèn O đổi từ xanh nước sang XANH LỤC; máy video có nút PHÁT (chỉ chạy khi đủ 3 game) và màn hình 16:9 cho video điện thoại quay ngang; chữ giữ chỗ 7s -> màn nhiễu + code chạy nhanh (có dòng ẩn) -> trang 404 (chỉ tuyến VI). Mã EN tạm đổi thành `xxLyraxx`. Xem mục 6 'Video + kết thúc VI'.
+- **Việc tiếp theo:** video thật thay chữ giữ chỗ (khi người dùng quay xong) và video EN (giai đoạn 9/10); sau đó giai đoạn 9.
 - Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
 - Chưa làm: video (phát khi cả 3 đèn O), kết thúc VI, tuyến EN đầy đủ, âm thanh. Máy video mới chỉ có VỎ + 3 đèn đổi X -> O. Dò mìn, Sudoku và Nonogram đã chơi được.
-<<<<<<< HEAD
-=======
-=======
-- **Việc tiếp theo: giai đoạn 7** (nút vô dụng đếm số, X đỏ -> O xanh); cần hỏi lại câu 'quay về 0' ở mục 10 trước khi code.
-- Nút vô dụng ĐÃ CHỐT: VI kẹt ở 19 và dừng hẳn (không bấm thêm được); EN bắt đầu 48, đến 99 quay về 0, bấm không giới hạn. Code hiện hiển thị '00' (VI) và '48' (EN), chưa đếm (giai đoạn 7).
-- Chưa làm: video, nút vô dụng (đếm số), X đỏ -> O xanh, tuyến EN đầy đủ, âm thanh. Máy video và nút vô dụng mới chỉ có VỎ (hình + nút vẽ sẵn, chưa bấm được). Dò mìn, Sudoku và Nonogram đã chơi được.
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
 
 ## 2. Công nghệ và cách chạy
 
@@ -46,34 +35,20 @@ index.html
 css/  base.css  scenes.css
 js/   config.js  state.js  i18n-vi.js  i18n-en.js  ui.js  draw.js  art.js  devices.js
       games/minesweeper.js  games/minesweeper-ui.js  games/sudoku.js  games/sudoku-ui.js  games/nonogram.js  games/nonogram-ui.js
-      scenes/start.js  scenes/room.js
+      scenes/start.js  scenes/room.js  scenes/ending-vi.js
       main.js
 assets/ video/ audio/   (để trống, có .gitkeep)
 docs/cmsn.docx          (spec gốc)
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
 tests/ test_phase7.py  test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_phase5.py  test_phase6.py  test_minesweeper_logic.js  test_sudoku_logic.js  test_nonogram_logic.js
 ```
 
 Thứ tự nạp (quan trọng, file sau dùng thứ của file trước):
-`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → games/sudoku → games/sudoku-ui → games/nonogram → games/nonogram-ui → games/useless-ui → scenes/start → scenes/room → main`.
-<<<<<<< HEAD
-=======
-=======
-tests/ test_phase1.py  test_phase2.py  test_phase3.py  test_phase4.py  test_phase5.py  test_phase6.py  test_minesweeper_logic.js  test_sudoku_logic.js  test_nonogram_logic.js
-```
-
-Thứ tự nạp (quan trọng, file sau dùng thứ của file trước):
-`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → games/sudoku → games/sudoku-ui → games/nonogram → games/nonogram-ui → scenes/start → scenes/room → main`.
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
+`config → state → i18n-vi → i18n-en → ui → draw → art → devices → games/minesweeper → games/minesweeper-ui → games/sudoku → games/sudoku-ui → games/nonogram → games/nonogram-ui → games/useless-ui → games/video-ui → scenes/start → scenes/room → scenes/ending-vi → main`.
 File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 4. Các đối tượng toàn cục (API)
 
-- **Config** (`config.js`): `EN_ACCESS_CODE` (hiện là mã tạm `'Mama49'`, CẦN ĐỔI), `CODE_MAX_LENGTH: 8`, `MORE_INFO_URL: ''` (bổ sung sau), `FADE_MS: 300`, `SUBTITLE_MIN_MS: 1000`, `SUBTITLE_MAX_MS: 3000`, `SUBTITLE_MS_PER_CHAR: 45`, `SUBTITLE_EXTRA_MS: 1000`, `SUBTITLE_FADE_MS: 600`. Có comment cà khịa dành cho người đọc mã nguồn.
+- **Config** (`config.js`): `EN_ACCESS_CODE` (hiện là mã tạm `'xxLyraxx'`, CẦN ĐỔI khi có mã thật), `CODE_MAX_LENGTH: 8`, `MORE_INFO_URL: ''` (bổ sung sau), `FADE_MS: 300`, `SUBTITLE_MIN_MS: 1000`, `SUBTITLE_MAX_MS: 3000`, `SUBTITLE_MS_PER_CHAR: 45`, `SUBTITLE_EXTRA_MS: 1000`, `SUBTITLE_FADE_MS: 600`, và (giai đoạn 8) `VIDEO_PLACEHOLDER_MS: 7000`, `JUMPSCARE_MS: 2600`, `JUMPSCARE_LINE_AT_MS: 1000`, `JUMPSCARE_LINES_PER_SEC: 120`. Có comment cà khịa dành cho người đọc mã nguồn.
 - **State** (`state.js`): `lang` ('vi'|'en'), `enUnlocked`, `solved` ({mine, sudoku, nono}: đặt true khi giải xong; giai đoạn 7 dùng để đổi X đỏ thành O xanh), `lock()`, `unlock()`, `isLocked()`. Khóa tương tác là bộ đếm; còn khóa nào thì lớp `#blocker` (trong suốt) chặn mọi click.
 - **I18N** (`i18n-vi.js`, `i18n-en.js`): `I18N.vi` có `mobileBlock`, `letter` (title, paragraphs[], sign; NỘI DUNG TẠM), `sub.boxLocked`, `sub.easy` (3 câu 'game dễ'), `sub.uselessJam`. `I18N.en` có `gate`, `sub.intro`, `sub.boxLocked`, `sub.easy`, `sub.letterLang`, `sub.keyFound`, `sub.item.{video,mine,sudoku,nono,button}`, `sub.uselessWhy`. Phụ đề VI luôn nằm trong ngoặc đơn.
 - **UI** (`ui.js`): `isMobileDevice()`, `subtitle(text, {lock})`, `setBack(fn|null)`, `init()`. Phụ đề: hiện `SUBTITLE_EXTRA_MS + clamp(700 + ký_tự*45, min, max)` ms rồi nhạt dần; mặc định khóa tương tác ở tuyến EN, không khóa ở VI. `_triggerBack` bị bỏ qua khi đang khóa. Esc gọi cùng handler với nút Back.
@@ -142,6 +117,14 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 - Giả định: "thoát giao diện số" sau khi vượt 99 mới khóa (khớp spec cũ "nếu nó vượt qua 99 thì khi thoát...").
 - Đèn X đỏ -> O xanh: đèn 0/1/2 = dò mìn/Sudoku/Nonogram; đổi khi thoát máy về khay nếu `State.solved[...]` là true; không đổi ngược (EN chơi lại không ảnh hưởng). Video chưa phát (giai đoạn 8).
 
+### Video + kết thúc VI (giai đoạn 8, phần 1)
+- Đèn: dấu O đổi từ xanh nước biển sang xanh lục `#1f9d3a` (biến CSS `--o-green`, class `c-o-green`).
+- Máy video 640x310: màn hình 16:9 (480x270) bên trái; cột phải có 3 đèn + nút PHÁT (tam giác) ở dưới. Trong khay thu nhỏ 0,6 lần (đã dời dây cáp). `parts` của video: `{screen, lamps, play, grid}` (`grid` chỉ có ở cảnh chi tiết).
+- `VideoUI.create(parts, onEnd)` (`games/video-ui.js`): nút PHÁT luôn trông bấm được (lún xuống) nhưng CHỈ có tác dụng khi `State.solved` đủ 3 game. VI: khóa tương tác (kể cả Back/Esc), hiện `<Placeholder>` + `The access code to the English is <Config.EN_ACCESS_CODE>` trong `VIDEO_PLACEHOLDER_MS` (7s), rồi gọi `onEnd` -> `Scenes.go('endingVI', null, {instant:true})`. EN: bấm PHÁT chưa làm gì (video EN ở giai đoạn 9/10).
+- `Scenes.go(name, ctx, opts)`: thêm `opts.instant` = chuyển cảnh tức thì không mờ.
+- Cảnh `endingVI` (`scenes/ending-vi.js`): nền đen + hạt nhiễu xám tối (canvas, ~20 lần/giây, không chói) + code ngẫu nhiên chạy 120 dòng/giây trong `JUMPSCARE_MS` (2,6s). Dòng ẩn "How did you manage to read this line?" chèn đúng một lần ở ms 1000, hiện ~0,4s. Sau đó trang 404 tiếng Anh (nội dung TẠM do Claude viết, không có nút; tải lại trang để chơi lại). Giả định: màn nhiễu phủ TOÀN màn hình (không nằm trong màn hình nhỏ của máy video).
+- Chưa làm: video thật (thay phần chữ giữ chỗ trong `start()` của video-ui.js), phần EN, âm thanh.
+
 ### Dò mìn (giai đoạn 4, theo yêu cầu người dùng)
 - 16x16, 40 mìn, đảm bảo no-guess: bộ giải dùng 2 quy tắc (đủ cờ/đủ mìn, và so sánh tập con hai số), bảng nào bộ giải không giải hết thì bỏ và tạo lại (trung bình ~1,7 lần thử, chậm nhất ~11 ms). Ô `start` là ô "0" (8 ô quanh không có mìn) nên bấm vào luôn mở ra một vùng.
 - Trước lần bấm đầu: chỉ ô có dấu X xanh nhận click; mọi ô khác (kể cả cắm cờ) không phản ứng.
@@ -181,28 +164,12 @@ File mới phải được thêm vào `index.html` đúng vị trí.
 
 ## 8. Việc còn lại
 
-<<<<<<< HEAD
 Cần làm tiếp trước: **Giai đoạn 8 (video + kết thúc VI)**; giai đoạn 7 đã xong (mục 6).
-=======
-<<<<<<< HEAD
-Cần làm tiếp trước: **Giai đoạn 8 (video + kết thúc VI)**; giai đoạn 7 đã xong (mục 6).
-=======
-Cần làm tiếp trước: **Giai đoạn 7 (nút vô dụng + X đỏ thành O xanh)**; giai đoạn 6 đã xong (mục 6). Nút vô dụng: xem mục 10 về câu hỏi còn treo; số hiển thị ở `parts.digits` của máy button; X đỏ -> O xanh dùng `parts.lamps` của máy video và `State.solved`.
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
 
 (Mô tả cũ: nonogram.js, 10x10, giao diện vào `parts.grid`.) Giai đoạn 5 đã xong: xem mục 6.
 
 Các giai đoạn sau:
-<<<<<<< HEAD
 3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5 (Sudoku, xong, đã duyệt). 6. Nonogram (xong, chờ duyệt) (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh (xong, chờ duyệt) · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
-=======
-<<<<<<< HEAD
-3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5 (Sudoku, xong, đã duyệt). 6. Nonogram (xong, chờ duyệt) (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh (xong, chờ duyệt) · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
-=======
-3 (xong, chờ duyệt). 4 (xong, chờ duyệt). 5 (Sudoku, xong, đã duyệt). 6. Nonogram (xong, chờ duyệt) (logic thuần trong `js/games/`, tách khỏi giao diện) · 7. Nút vô dụng, X đỏ thành O xanh · 8. Video và kết thúc VI (jumpscare, trang 404) · 9. Tuyến EN đầy đủ (phụ đề, thư tiếng Việt, nút 49→99, bộ tạo đề đảm bảo nghiệm duy nhất, giải được bằng logic) · 10. True ending EN · 11. (Tùy chọn) âm thanh, lồng tiếng · 12. Kiểm thử tổng và đưa lên GitHub Pages.
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
 
 Nội dung cần bổ sung sau (người dùng cho phép Claude tự viết tạm): nội dung bức thư VI, các phụ đề VI còn thiếu, nội dung trang 404, `MORE_INFO_URL`, mã EN thật.
 
@@ -216,14 +183,8 @@ python3 tests/test_phase3.py
 python3 tests/test_phase4.py   # ~1 phút
 python3 tests/test_phase5.py
 python3 tests/test_phase6.py
-<<<<<<< HEAD
 python3 tests/test_phase7.py
-=======
-<<<<<<< HEAD
-python3 tests/test_phase7.py
-=======
->>>>>>> 286d65d3c0eecfce64baf4f114c9251382bdca7f
->>>>>>> 09339628f9005a7bf12acd40550502759a7617ab
+python3 tests/test_phase8.py   # ~15 giây
 node tests/test_minesweeper_logic.js
 node tests/test_sudoku_logic.js
 node tests/test_nonogram_logic.js
