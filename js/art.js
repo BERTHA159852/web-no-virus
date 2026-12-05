@@ -23,7 +23,8 @@ const Art = {
   WALL_VIEW: { x: 0, y: 0, w: 1600, h: 900 },
   ROOM_VIEW: { x: 800 - 1600 / 6, y: 420, w: 1600 / 3, h: 300 },
   TURN_END_VIEW: null,   // góc nhìn sau khi xoay về phía cánh cửa (tính trong buildTurn)
-  DOOR_ZOOM_VIEW: null,  // góc nhìn zoom về phía cánh cửa (tính trong buildTurn)
+  DOOR_ZOOM_VIEW: null,  // góc nhìn CUỐI của cú zoom vào ô cửa: chỉ còn nền trắng (tính trong buildTurn)
+  DOOR_ZOOM_CENTER: null,// tâm đích của cú zoom (tính trong buildTurn)
   TABLE_VIEW: null,   // tính ngay bên dưới
   BOX_VIEW: null,     // tính ngay bên dưới
 
@@ -64,9 +65,12 @@ const Art = {
     // Xoay xong: nhìn trọn tấm k=2 (giống ROOM_VIEW nhưng dịch sang phải 2 tấm)
     const e = this.RT(2, 0, 0);
     this.TURN_END_VIEW = { x: e[0], y: e[1], w: 1600 * this.S, h: 900 * this.S };
-    // Zoom về cửa: tâm ở giữa cửa (800, 515), rộng 760 đơn vị phòng; quanh cửa vẫn còn khoảng trống
-    const z = this.RT(2, 800 - 380, 515 - 213.75);
-    this.DOOR_ZOOM_VIEW = { x: z[0], y: z[1], w: 760 * this.S, h: 427.5 * this.S };
+    // Zoom về cửa: lao thẳng vào khoảng trống bên trong ô cửa (giữa khung cửa trái x=735 và cánh cửa x=838),
+    // zoom sâu tới mức khung nhìn chỉ rộng 24 đơn vị phòng: mọi nét vẽ trôi ra khỏi màn hình, chỉ còn nền trắng.
+    const DZ_W = 24;
+    const zc = this.RT(2, 786, 515);
+    this.DOOR_ZOOM_CENTER = zc;                                   // tâm đích [x, y] (tọa độ thế giới)
+    this.DOOR_ZOOM_VIEW = { x: zc[0] - DZ_W * this.S / 2, y: zc[1] - DZ_W * this.S * 9 / 32, w: DZ_W * this.S, h: DZ_W * this.S * 9 / 16 };
     return g;
   },
 

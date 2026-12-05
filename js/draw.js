@@ -138,6 +138,22 @@ const Camera = {
     this.svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
   },
 
+  // Zoom THẬT SỰ vào điểm (cx, cy) cho tới khi khung nhìn rộng w (đơn vị thế giới), trong ms mili-giây.
+  // Độ rộng khung thay đổi theo cấp số nhân (cảm giác zoom đều tay dù zoom rất sâu), và điểm (cx, cy)
+  // luôn được giữ nguyên chỗ trên màn hình theo tỉ lệ, nên mọi nét vẽ xung quanh trôi dần ra khỏi màn hình.
+  zoomTo(cx, cy, w, ms) {
+    const from = { x: this.vb.x, y: this.vb.y, w: this.vb.w, h: this.vb.h };
+    const k = from.w / w;                       // tỉ lệ zoom cuối cùng
+    return Draw.tween(ms, (e) => {
+      const nw = from.w * Math.pow(1 / k, e);   // rộng khung: from.w -> w (theo cấp số nhân)
+      const nh = nw * from.h / from.w;
+      // Vị trí điểm (cx, cy) trong khung (tính theo tỉ lệ 0..1) chuyển dần từ chỗ cũ tới tâm màn hình
+      const u0 = (cx - from.x) / from.w, v0 = (cy - from.y) / from.h;
+      const u = u0 + (0.5 - u0) * e, v = v0 + (0.5 - v0) * e;
+      this.set({ x: cx - u * nw, y: cy - v * nh, w: nw, h: nh });
+    }, Draw.easeInOutCubic);
+  },
+
   // Chuyển từ góc nhìn hiện tại sang target trong ms mili-giây
   to(target, ms, onUpdate) {
     const from = { x: this.vb.x, y: this.vb.y, w: this.vb.w, h: this.vb.h };

@@ -55,21 +55,17 @@ with sync_playwright() as p:
     ev(page, "State.solved.mine = State.solved.sudoku = State.solved.nono = true; R._syncLamps();")
     press_play(page); t0 = time.time(); time.sleep(0.5)
     check("Đủ 3 game: hiện phụ đề 'It seems like I've finished it.'", sub(page) == "It seems like I've finished it.", sub(page))
-    check("Đang phụ đề: khóa tương tác, chưa phát video", not page.evaluate("document.getElementById('blocker').hidden") and grid_text(page) == "")
+    check("Bấm PHÁT: khóa tương tác và video phát NGAY (không đợi phụ đề)", not page.evaluate("document.getElementById('blocker').hidden") and "<Placeholder>" in grid_text(page), grid_text(page))
+    page.screenshot(path="/tmp/p9_video.png")
     page.keyboard.press("Escape"); time.sleep(0.2)
     check("Esc không thoát được máy video", ev(page, "return R._state") == "item")
-
-    dur = page.evaluate("UI.subtitleDuration(I18N.en.sub.finished)") / 1000
-    page.wait_for_function("R=Scenes._registry.room; R._dev.items.video.parts.grid.textContent.includes('<Placeholder>')", timeout=8000)
-    dt = time.time() - t0
-    check("Video tạm hiện sau khi phụ đề nhạt hẳn", abs(dt - dur) < 0.5, f"{dt:.2f}s vs {dur:.2f}s")
     txt = grid_text(page)
     check("Video tạm giống bên VI (<Placeholder> + mã truy cập)", "<Placeholder>" in txt and "The access code to the English is xxLyraxx" in txt, txt)
+    check("Phụ đề 'finished' vẫn hiện trong lúc video đang phát", sub(page) == "It seems like I've finished it.", sub(page))
 
-    t1 = time.time()
     page.wait_for_selector(".video-glitch", state="attached", timeout=6000)
-    dt = time.time() - t1
-    check("Máy bắt đầu rè sau ~4s phát", 3.5 <= dt <= 4.6, f"{dt:.2f}s")
+    dt = time.time() - t0
+    check("Máy bắt đầu rè ~4s sau khi bấm PHÁT (video không bị cắt ngắn)", 3.6 <= dt <= 4.7, f"{dt:.2f}s")
     time.sleep(0.9)
     check("Đang rè: có vệt rè trên màn hình", page.evaluate("document.querySelectorAll('.video-glitch rect').length") >= 2)
     page.screenshot(path="/tmp/p9_glitch.png")
@@ -111,11 +107,19 @@ with sync_playwright() as p:
     check("Xoay xong: nhìn thấy phòng phía đối diện có cánh cửa, không còn bàn", page.evaluate("document.querySelectorAll('.turn-art path').length") >= 8)
     lf = page.locator(".turn-art .door-leaf").bounding_box()
     check("Cánh cửa vẫn MỞ: cánh cửa là dải hẹp sát bản lề (bên phải), không che ô cửa", lf is not None and lf["width"] < lf["height"] * 0.25, str(lf))
-    # 4) zoom về cửa, còn khoảng trống thì dừng
-    page.wait_for_function("Math.abs(Camera.vb.w - Art.DOOR_ZOOM_VIEW.w) < 0.5", timeout=6000)
+    # 4) zoom thật sâu vào ô cửa: nét vẽ trôi ra khỏi màn hình, chỉ còn nền trắng
+    def ink(path):
+        from PIL import Image
+        im = Image.open(path).convert("L")
+        return sum(1 for px in im.getdata() if px < 200)
+    time.sleep(0.9)
+    page.screenshot(path="/tmp/p9_zoom_mid.png")
+    check("Giữa lúc zoom: vẫn còn nét vẽ trên màn hình", ink("/tmp/p9_zoom_mid.png") > 50, str(ink("/tmp/p9_zoom_mid.png")))
+    page.wait_for_function("Math.abs(Camera.vb.w - Art.DOOR_ZOOM_VIEW.w) < 0.05", timeout=6000)
     tz = time.time()
-    time.sleep(0.4)
+    time.sleep(0.3)
     page.screenshot(path="/tmp/p9_doorzoom.png")
+    check("Zoom xong: màn hình CHỈ CÒN NỀN TRẮNG (không còn nét nào)", ink("/tmp/p9_doorzoom.png") == 0, str(ink("/tmp/p9_doorzoom.png")))
     check("Zoom xong: vẫn là cảnh phòng, chưa hiện True ending", page.evaluate("Scenes.current === Scenes._registry.room"))
     page.wait_for_function("Scenes.current === Scenes._registry.endingEN", timeout=4000)
     dt = time.time() - tz

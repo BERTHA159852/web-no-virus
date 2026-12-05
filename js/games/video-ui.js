@@ -8,8 +8,8 @@
      - Tuyến VI: bấm PHÁT -> khóa mọi tương tác (kể cả Back/Esc), màn hình hiện chữ giữ chỗ
        (VIDEO_PLACEHOLDER_MS = 7 giây). Hết giờ gọi onEnd() (room.js chuyển sang màn nhiễu + 404,
        xem scenes/ending-vi.js).
-     - Tuyến EN: bấm PHÁT -> phụ đề "It seems like I've finished it." -> phát video (tạm: cũng là chữ
-       giữ chỗ) EN_VIDEO_PLAY_MS giây -> máy RÈ, LỖI (EN_VIDEO_GLITCH_MS) -> màn hình đen, máy hỏng
+     - Tuyến EN: bấm PHÁT -> video phát NGAY (tạm: chữ giữ chỗ), cùng lúc hiện phụ đề "It seems like I've
+       finished it."; sau EN_VIDEO_PLAY_MS giây -> máy RÈ, LỖI (EN_VIDEO_GLITCH_MS) -> màn hình đen, máy hỏng
        vĩnh viễn -> đứng yên EN_BLACK_HOLD_MS (5s); ở giây thứ EN_THAT_ALL_AT_MS (3s) hiện phụ đề
        "That all?..." trong EN_THAT_ALL_MS (2s) -> gọi onEnd() (room.js lo phần chuyển cảnh: hộp ->
        phòng -> xoay về cửa -> zoom -> True ending, xem room.js: _enEnding và scenes/ending-en.js).
@@ -116,23 +116,22 @@ const VideoUI = {
       State.lock();            // khóa mọi tương tác cho đến khi cả đoạn kết thúc
       S.locked = true;
 
-      // 1) Phụ đề (tự khóa tương tác ở tuyến EN), đợi nó nhạt hẳn rồi mới phát video
+      // 1) Phụ đề (tự khóa tương tác ở tuyến EN) hiện CÙNG LÚC với việc video bắt đầu phát
       UI.subtitle(I18N.en.sub.finished);
+
+      // 2) Phát video NGAY. <-- THAY VIDEO THẬT (EN): thay dòng showPlaceholder() bằng thẻ video,
+      //    và thay later(...EN_VIDEO_PLAY_MS) bằng sự kiện "sau ~4 giây phát thì gọi glitch(...)".
+      //    (glitch(texts, done) nhận danh sách phần tử chữ để rung; với video thật có thể truyền [].)
+      const texts = showPlaceholder();
       later(() => {
-        // 2) Phát video. <-- THAY VIDEO THẬT (EN): thay dòng showPlaceholder() bằng thẻ video,
-        //    và thay later(...EN_VIDEO_PLAY_MS) bằng sự kiện "sau ~4 giây phát thì gọi glitch(...)".
-        //    (glitch(texts, done) nhận danh sách phần tử chữ để rung; với video thật có thể truyền [].)
-        const texts = showPlaceholder();
-        later(() => {
-          // 3) Máy rè rồi hỏng; 4) màn hình tối hẳn một lúc; 5) báo cho room.js để lùi camera ra
-          glitch(texts, () => {
-            S.broken = true;   // máy hỏng vĩnh viễn: nút PHÁT không chạy nữa
-            // Màn hình đen: đứng yên 5s, giây thứ 3 hiện phụ đề "That all?..." (2s), hết 5s thì chuyển cảnh
-            later(() => UI.subtitle(I18N.en.sub.thatAll, { totalMs: Config.EN_THAT_ALL_MS }), Config.EN_THAT_ALL_AT_MS);
-            later(() => { if (onEnd) onEnd(); }, Config.EN_BLACK_HOLD_MS);
-          });
-        }, Config.EN_VIDEO_PLAY_MS);
-      }, UI.subtitleDuration(I18N.en.sub.finished));
+        // 3) Máy rè rồi hỏng; 4) màn hình đen; 5) báo cho room.js để chuyển cảnh
+        glitch(texts, () => {
+          S.broken = true;   // máy hỏng vĩnh viễn: nút PHÁT không chạy nữa
+          // Màn hình đen: đứng yên 5s, giây thứ 3 hiện phụ đề "That all?..." (2s), hết 5s thì chuyển cảnh
+          later(() => UI.subtitle(I18N.en.sub.thatAll, { totalMs: Config.EN_THAT_ALL_MS }), Config.EN_THAT_ALL_AT_MS);
+          later(() => { if (onEnd) onEnd(); }, Config.EN_BLACK_HOLD_MS);
+        });
+      }, Config.EN_VIDEO_PLAY_MS);
     };
 
     btn.addEventListener('click', () => {

@@ -76,12 +76,7 @@ Scenes.register('room', {
       if (State.lang === 'en') this._enEnding();
       else Scenes.go('endingVI', null, { instant: true });
     });
-<<<<<<< HEAD
 
-=======
-    // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game; hết 7s chữ giữ chỗ -> màn nhiễu + 404 (VI)
-    this._video = VideoUI.create(dev.items.video.parts, () => Scenes.go('endingVI', null, { instant: true }));
->>>>>>> 950de351ba9c7865dc70294224b76473ab5f61c3
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
     refs.boxHit.addEventListener('click', () => this._clickBox());
@@ -363,7 +358,7 @@ Scenes.register('room', {
        2) cắt về góc bao quát căn phòng
        3) xoay người về phía cánh cửa (trượt ngang qua bức tường hông sang "phòng phía đối diện", trống rỗng,
           đối xứng với căn phòng ban đầu, ở giữa là cánh cửa VẪN ĐANG MỞ)
-       4) zoom về phía cánh cửa, dừng khi quanh cửa vẫn còn khoảng trống, đợi EN_LEAVE_HOLD_MS (1s)
+       4) zoom thật sâu vào ô cửa cho tới khi mọi nét vẽ trôi ra khỏi màn hình, chỉ còn nền trắng; đợi EN_LEAVE_HOLD_MS (1s)
        5) màn True ending (scenes/ending-en.js)
      Tương tác vẫn bị khóa suốt quá trình (máy video giữ khóa cho đến khi rời cảnh). Không có Back. */
   async _enEnding() {
@@ -385,7 +380,8 @@ Scenes.register('room', {
 
     await Camera.to(Art.TURN_END_VIEW, Config.EN_TURN_MS);       // 3) xoay về phía cánh cửa
     if (!this._alive) return;
-    await Camera.to(Art.DOOR_ZOOM_VIEW, Config.EN_DOOR_ZOOM_MS); // 4) zoom về phía cánh cửa
+    const dz = Art.DOOR_ZOOM_VIEW, zc = Art.DOOR_ZOOM_CENTER;     // 4) zoom thật sâu vào ô cửa: nét vẽ trôi ra khỏi màn hình
+    await Camera.zoomTo(zc[0], zc[1], dz.w, Config.EN_DOOR_ZOOM_MS);
     if (!this._alive) return;
 
     await Draw.wait(Config.EN_LEAVE_HOLD_MS);

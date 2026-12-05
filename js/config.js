@@ -48,7 +48,7 @@ const Config = {
   EN_THAT_ALL_MS: 2000,         //   ...và tồn tại bao lâu (tính cả nhạt dần; 3000 + 2000 = hết đúng lúc 5000)
   EN_BOX_HOLD_MS: 1000,         // ở lại cảnh chiếc hộp (5 món) bao lâu rồi mới về căn phòng
   EN_TURN_MS: 2400,             // animation xoay người về phía cánh cửa
-  EN_DOOR_ZOOM_MS: 2800,        // camera zoom về phía cánh cửa (dừng khi còn khoảng trống quanh cửa)
+  EN_DOOR_ZOOM_MS: 2800,        // camera zoom sâu vào ô cửa (kết thúc khi chỉ còn nền trắng)
   EN_LEAVE_HOLD_MS: 1000,       // dừng ở đó bao lâu rồi mới hiện True ending
   END_EN_STEP_MS: 1800,         // màn True ending: khoảng cách giữa lúc hiện từng dòng (tiêu đề -> câu chữ -> More information)
 
