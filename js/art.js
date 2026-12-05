@@ -22,8 +22,49 @@ const Art = {
   // Các góc nhìn của máy quay: { x, y, w, h } (luôn tỉ lệ 16:9)
   WALL_VIEW: { x: 0, y: 0, w: 1600, h: 900 },
   ROOM_VIEW: { x: 800 - 1600 / 6, y: 420, w: 1600 / 3, h: 300 },
+  TURN_END_VIEW: null,   // góc nhìn sau khi xoay về phía cánh cửa (tính trong buildTurn)
+  DOOR_ZOOM_VIEW: null,  // góc nhìn zoom về phía cánh cửa (tính trong buildTurn)
   TABLE_VIEW: null,   // tính ngay bên dưới
   BOX_VIEW: null,     // tính ngay bên dưới
+
+  // Giống R() nhưng cho "tấm" thứ k nằm cạnh căn phòng thật (mỗi tấm rộng 1600 đơn vị phòng, k=0 là phòng thật)
+  RT(k, x, y) {
+    return this.R(x + 1600 * k, y);
+  },
+
+  /* Cảnh kết thúc EN: máy quay xoay người về phía cánh cửa (mô phỏng 2D bằng cách trượt ngang).
+     Dải ngang gồm 3 tấm, cùng độ cao với căn phòng thật, nằm bên phải nó:
+       k=0 căn phòng thật (có bàn)  ->  k=1 bức tường bên hông (trống)  ->  k=2 phòng nhìn từ phía đối diện:
+     giống hệt khung căn phòng ban đầu (tường cuối + 4 đường góc), nhưng ở giữa tường là CÁNH CỬA và không có đồ vật.
+     Nhóm này ẨN (display:none) cho đến khi room.js _enEnding cần tới nó. */
+  buildTurn(svg) {
+    const g = Draw.el('g', { 'class': 'turn-art', style: 'display:none' }, svg);
+    const rand = Draw.rng(33);
+    const line = (pts) => {
+      const world = pts.map((p) => this.RT(2, p[0], p[1]));
+      return Draw.path(g, Draw.wobble(world, 0.5, rand), 'ns');
+    };
+    // Khung phòng đối xứng với căn phòng ban đầu
+    line([[400, 140], [1200, 140], [1200, 680], [400, 680], [400, 140]]);
+    line([[400, 140], [0, 0]]);
+    line([[1200, 140], [1600, 0]]);
+    line([[400, 680], [0, 900]]);
+    line([[1200, 680], [1600, 900]]);
+    // Cánh cửa ở giữa tường cuối: khung, hai ô panel, tay nắm (khung cảnh nên không tô màu)
+    line([[735, 680], [735, 350], [865, 350], [865, 680]]);
+    line([[747, 366], [853, 366], [853, 480], [747, 480], [747, 366]]);
+    line([[747, 506], [853, 506], [853, 666], [747, 666], [747, 506]]);
+    const knob = this.RT(2, 845, 560);
+    Draw.path(g, Draw.circle(knob[0], knob[1], 2.2), 'ns');
+
+    // Xoay xong: nhìn trọn tấm k=2 (giống ROOM_VIEW nhưng dịch sang phải 2 tấm)
+    const e = this.RT(2, 0, 0);
+    this.TURN_END_VIEW = { x: e[0], y: e[1], w: 1600 * this.S, h: 900 * this.S };
+    // Zoom về cửa: tâm ở giữa cửa (800, 515), rộng 760 đơn vị phòng; quanh cửa vẫn còn khoảng trống
+    const z = this.RT(2, 800 - 380, 515 - 213.75);
+    this.DOOR_ZOOM_VIEW = { x: z[0], y: z[1], w: 760 * this.S, h: 427.5 * this.S };
+    return g;
+  },
 
   build(svg) {
 

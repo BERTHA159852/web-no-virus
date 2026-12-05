@@ -67,7 +67,7 @@ const UI = {
       this._subLocked = true;
     }
 
-    const hold = this._subtitleHold(text);
+    const hold = this._subtitleHold(text, o);
 
     this._subTimers.push(setTimeout(() => {
       el.style.transitionDuration = Config.SUBTITLE_FADE_MS + 'ms';
@@ -80,7 +80,9 @@ const UI = {
   },
 
   // Thời gian phụ đề đứng yên (chưa tính nhạt dần), có kéo dài thêm
-  _subtitleHold(text) {
+  // opts.totalMs (tùy chọn): ép TỔNG thời gian hiện (đã gồm nhạt dần) thay vì tính theo độ dài chữ
+  _subtitleHold(text, opts) {
+    if (opts && opts.totalMs) return Math.max(0, opts.totalMs - Config.SUBTITLE_FADE_MS);
     return Config.SUBTITLE_EXTRA_MS + Math.min(
       Config.SUBTITLE_MAX_MS,
       Math.max(Config.SUBTITLE_MIN_MS, 700 + text.length * Config.SUBTITLE_MS_PER_CHAR)

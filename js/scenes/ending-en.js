@@ -8,8 +8,8 @@
        More information: (link)
 
    - Không có nút Back, không có gì để bấm ngoài link. Muốn chơi lại chỉ có thể tải lại trang.
-   - Chữ nằm trong I18N.en.ending (i18n-en.js). Link lấy từ Config.MORE_INFO_URL (config.js):
-     chưa điền thì hiện tạm "(link)" (không bấm được).
+   - Chữ nằm trong I18N.en.ending (i18n-en.js). Link lấy từ Config.MORE_INFO_URL + chữ hiển thị
+     Config.MORE_INFO_LABEL (config.js): để URL rỗng thì hiện tạm "(link)" (không bấm được).
    ============================================================ */
 
 Scenes.register('endingEN', {
@@ -45,7 +45,7 @@ Scenes.register('endingEN', {
       a.href = url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      a.textContent = url;
+      a.textContent = Config.MORE_INFO_LABEL || url;
       more.appendChild(a);
     } else {
       const span = document.createElement('span');

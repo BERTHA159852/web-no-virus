@@ -14,14 +14,12 @@ I18N.vi = {
   },
 
   // Bức thư trên bàn (cả tuyến EN cũng hiện bức thư tiếng Việt này).
-  // >>> NỘI DUNG TẠM do Claude viết. Hãy sửa lại bằng lời của chính bạn. <<<
   letter: {
     title: 'Gửi mẹ,',
     paragraphs: [
-      'Con là lập trình viên, vậy mà đến ngày sinh nhật của mẹ con vẫn không biết nên tặng mẹ món quà gì.',
-      'Nên con làm một trang web. Rồi con để mặc nó ở đó, giống như nhiều thứ con đã làm dở.',
-      'Nhưng con vẫn không nỡ xoá. Dù gì đây cũng là thứ con đã tạo ra.',
-      'Chúc mừng sinh nhật mẹ. Mẹ cứ khoẻ, cứ vui, và đừng lo cho con quá nhé.'
+      'Hôm nay nhân ngày 4/7/2026, ngày mẹ bước qua tuổi 48 thì con chúc mẹ có một ngày sinh nhật thật vui vẻ nhé.',
+      'Con đã chuẩn bị xong món quà cho mẹ rồi, nhưng để đến được đó thì mẹ phải giải câu đố trước, mẹ đừng gian lận nhé.',
+      'Chìa khóa của chiếc hộp con để nó ở dưới bức thư này, hãy mở chiếc hộp ra và bắt đầu thôi. Con tin mẹ làm được.'
     ],
     sign: 'Con của mẹ'
   },

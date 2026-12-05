@@ -58,6 +58,7 @@ Scenes.register('room', {
     Camera.init(svg, Art.WALL_VIEW);
     const refs = this._refs = Art.build(svg);
     const dev = this._dev = Devices.build(svg);
+    this._turn = Art.buildTurn(svg);   // phòng nhìn từ phía cánh cửa (ẩn; chỉ dùng ở kết thúc EN)
     this._mine = MineUI.create(dev.items.mine.parts, () => {
       if (this._state === 'item' && this._item === 'mine') this._closeItem();   // thắng: tự thoát
     });   // máy dò mìn (giai đoạn 4)
@@ -68,7 +69,6 @@ Scenes.register('room', {
       if (this._state === 'item' && this._item === 'nono') this._closeItem();       // thắng: tự thoát
     });   // máy Nonogram (giai đoạn 6)
     this._button = UselessUI.create(dev.items.button.parts, dev.setDigits);   // nút vô dụng (giai đoạn 7)
-<<<<<<< HEAD
     // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game.
     //   VI: hết 7s chữ giữ chỗ -> màn nhiễu + 404.
     //   EN: video chạy vài giây, máy rè hỏng -> camera lùi ra khỏi phòng -> True ending (xem _enEnding)
@@ -77,10 +77,6 @@ Scenes.register('room', {
       else Scenes.go('endingVI', null, { instant: true });
     });
 
-=======
-    // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game; hết 7s chữ giữ chỗ -> màn nhiễu + 404 (VI)
-    this._video = VideoUI.create(dev.items.video.parts, () => Scenes.go('endingVI', null, { instant: true }));
->>>>>>> c2646e2e2aa30fc6b6a244f812db9bf241b04771
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
     refs.boxHit.addEventListener('click', () => this._clickBox());
@@ -355,43 +351,39 @@ Scenes.register('room', {
     }
   },
 
-  /* ---------- Kết thúc tuyến EN: rời khỏi phòng ----------
-     Gọi khi máy video EN đã rè xong và tắt hẳn (xem video-ui.js).
-       1) cắt về góc bao quát căn phòng (như lúc vừa bước vào phòng) + phụ đề "What a useless room..."
-       2) camera lùi dần ra phía cánh cửa (ngược lại với lúc mở cửa): tường hiện lại, căn phòng nằm gọn sau ô cửa
-       3) dừng một chút rồi sang màn True ending (scenes/ending-en.js)
-     Tương tác vẫn bị khóa suốt quá trình (máy video giữ khóa cho đến khi rời cảnh). */
+  /* ---------- Kết thúc tuyến EN: chuyển cảnh cuối ----------
+     Gọi khi máy video EN đã rè xong, đen màn hình và đứng yên 5s (xem video-ui.js).
+       1) cắt về cảnh chiếc hộp (5 món), ở lại EN_BOX_HOLD_MS (1s)
+       2) cắt về góc bao quát căn phòng
+       3) xoay người về phía cánh cửa (trượt ngang qua bức tường hông sang "phòng phía đối diện", trống rỗng,
+          đối xứng với căn phòng ban đầu, ở giữa là cánh cửa)
+       4) zoom về phía cánh cửa, dừng khi quanh cửa vẫn còn khoảng trống, đợi EN_LEAVE_HOLD_MS (1s)
+       5) màn True ending (scenes/ending-en.js)
+     Tương tác vẫn bị khóa suốt quá trình (máy video giữ khóa cho đến khi rời cảnh). Không có Back. */
   async _enEnding() {
     if (this._state !== 'item') return;
     this._state = 'leaving';
     this._item = null;
     UI.setBack(null);
     this._lock();
-    const refs = this._refs;
 
-    await this._cut(Art.ROOM_VIEW);
+    await this._cut(this._dev.interiorView);          // 1) cảnh chiếc hộp
+    if (!this._alive) return;
+    await Draw.wait(Config.EN_BOX_HOLD_MS);
     if (!this._alive) return;
 
-    UI.subtitle(I18N.en.sub.leave);
-    await Draw.wait(Config.EN_LEAVE_DELAY_MS);
+    this._turn.style.display = '';                    // hiện phần phòng phía đối diện (nằm ngoài tầm nhìn)
+    await this._cut(Art.ROOM_VIEW);                   // 2) góc bao quát căn phòng
     if (!this._alive) return;
 
-    // Lùi camera ra ô cửa. Từ 40% đoạn đường: cắt căn phòng về lại trong ô cửa và hiện lại bức tường
-    // (ngược với _openDoor, nơi bỏ vùng cắt và mờ tường đi ở 60%)
-    let walled = false;
-    await Camera.to(Art.WALL_VIEW, Config.EN_LEAVE_MS, (t) => {
-      if (t >= 0.4 && !walled) {
-        walled = true;
-        refs.room.setAttribute('clip-path', 'url(#doorClip)');
-        refs.wall.style.transition = 'opacity 500ms';
-        refs.wall.style.opacity = '1';
-      }
-    });
+    await Camera.to(Art.TURN_END_VIEW, Config.EN_TURN_MS);       // 3) xoay về phía cánh cửa
+    if (!this._alive) return;
+    await Camera.to(Art.DOOR_ZOOM_VIEW, Config.EN_DOOR_ZOOM_MS); // 4) zoom về phía cánh cửa
     if (!this._alive) return;
 
     await Draw.wait(Config.EN_LEAVE_HOLD_MS);
     if (!this._alive) return;
-    Scenes.go('endingEN');
+    Scenes.go('endingEN');                            // 5) True ending
   },
 
   async _closeItem() {

@@ -44,11 +44,10 @@ with sync_playwright() as p:
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
 
-    print("== EN: luồng đầy đủ (có link) ==")
+    print("== EN: luồng đầy đủ (link mặc định) ==")
     to_video(page)
-    page.evaluate("Config.MORE_INFO_URL = 'https://example.com/more'")
+    check("Config: link mặc định đúng", page.evaluate("Config.MORE_INFO_URL") == "https://bertha.gitbook.io/untitled" and page.evaluate("Config.MORE_INFO_LABEL") == "After the end?... | Untitled")
 
-    # Chưa giải đủ: PHÁT không có tác dụng
     ev(page, "State.solved.mine = true; R._syncLamps();")
     press_play(page); time.sleep(0.4)
     check("Mới giải 1/3: bấm PHÁT không hiện phụ đề, không khóa", sub(page) == "" and page.evaluate("document.getElementById('blocker').hidden"))
@@ -56,58 +55,73 @@ with sync_playwright() as p:
     ev(page, "State.solved.mine = State.solved.sudoku = State.solved.nono = true; R._syncLamps();")
     press_play(page); t0 = time.time(); time.sleep(0.5)
     check("Đủ 3 game: hiện phụ đề 'It seems like I've finished it.'", sub(page) == "It seems like I've finished it.", sub(page))
-    check("Đang phụ đề: khóa tương tác", not page.evaluate("document.getElementById('blocker').hidden"))
-    check("Đang phụ đề: chưa phát video (màn hình trống)", grid_text(page) == "")
+    check("Đang phụ đề: khóa tương tác, chưa phát video", not page.evaluate("document.getElementById('blocker').hidden") and grid_text(page) == "")
     page.keyboard.press("Escape"); time.sleep(0.2)
     check("Esc không thoát được máy video", ev(page, "return R._state") == "item")
 
-    # Video tạm bắt đầu SAU khi phụ đề nhạt hẳn
     dur = page.evaluate("UI.subtitleDuration(I18N.en.sub.finished)") / 1000
     page.wait_for_function("R=Scenes._registry.room; R._dev.items.video.parts.grid.textContent.includes('<Placeholder>')", timeout=8000)
     dt = time.time() - t0
     check("Video tạm hiện sau khi phụ đề nhạt hẳn", abs(dt - dur) < 0.5, f"{dt:.2f}s vs {dur:.2f}s")
     txt = grid_text(page)
     check("Video tạm giống bên VI (<Placeholder> + mã truy cập)", "<Placeholder>" in txt and "The access code to the English is xxLyraxx" in txt, txt)
-    page.screenshot(path="/tmp/p9_video.png")
 
-    # Sau ~4s: máy rè
     t1 = time.time()
-    page.wait_for_selector(".item-video .video-glitch, .video-glitch", state="attached", timeout=6000)
+    page.wait_for_selector(".video-glitch", state="attached", timeout=6000)
     dt = time.time() - t1
     check("Máy bắt đầu rè sau ~4s phát", 3.5 <= dt <= 4.6, f"{dt:.2f}s")
     time.sleep(0.9)
     check("Đang rè: có vệt rè trên màn hình", page.evaluate("document.querySelectorAll('.video-glitch rect').length") >= 2)
     page.screenshot(path="/tmp/p9_glitch.png")
 
-    # Rè xong: màn hình tối, máy hỏng
+    # Màn hình đen -> đứng yên 5s, giây thứ 3 hiện "That all?..." trong 2s
     page.wait_for_function("Scenes._registry.room._video.state.broken", timeout=4000)
-    check("Rè xong: chữ biến mất, màn hình tối", grid_text(page) == "" and page.evaluate("document.querySelectorAll('.video-glitch rect').length") == 1)
-    page.screenshot(path="/tmp/p9_dead.png")
+    tb = time.time()
+    check("Rè xong: màn hình đen, chữ biến mất", grid_text(page) == "" and page.evaluate("document.querySelectorAll('.video-glitch rect').length") == 1)
+    time.sleep(2.5)
+    check("Giây ~2,5 sau khi đen: chưa có phụ đề", sub(page) == "", sub(page))
+    check("Vẫn đang ở cảnh máy video (item)", ev(page, "return R._state") == "item")
+    page.wait_for_function("document.getElementById('subtitle').textContent === 'That all?...'", timeout=2000)
+    dt = time.time() - tb
+    check("Phụ đề 'That all?...' hiện ở giây ~3 sau khi đen", 2.8 <= dt <= 3.4, f"{dt:.2f}s")
+    page.wait_for_function("document.getElementById('subtitle').textContent === ''", timeout=3000)
+    dt2 = time.time() - tb
+    check("Phụ đề 'That all?...' tồn tại ~2s (hết ở giây ~5)", 4.8 <= dt2 <= 5.4, f"{dt2:.2f}s")
+    wait_state(page, "leaving", timeout=2000)
+    dt3 = time.time() - tb
+    check("Chuyển cảnh ở giây ~5 sau khi đen", 4.8 <= dt3 <= 5.5, f"{dt3:.2f}s")
 
-    # Camera trở lại góc bao quát phòng + phụ đề rời phòng
-    wait_state(page, "leaving", timeout=4000)
-    time.sleep(0.5)
-    v = vb(page); R = page.evaluate("Art.ROOM_VIEW")
-    check("Camera về góc bao quát phòng (ROOM_VIEW)", abs(v["x"]-R["x"]) < 5 and abs(v["w"]-R["w"]) < 5, f"{v}")
-    check("Hiện phụ đề 'What a useless room. Let's get rid of it.'", sub(page) == "What a useless room. Let's get rid of it.", sub(page))
-    check("Nút Back ẩn khi rời phòng", page.evaluate("document.getElementById('back-btn').hidden"))
+    # 1) cảnh chiếc hộp (5 món)
+    time.sleep(0.6)
+    v = vb(page); I = ev(page, "return R._dev.interiorView")
+    check("Chuyển về cảnh chiếc hộp (nội thất 5 món)", abs(v["x"]-I["x"]) < 1 and abs(v["w"]-I["w"]) < 1, f"{v}")
+    page.screenshot(path="/tmp/p9_box.png")
+    check("Nút Back ẩn trong lúc chuyển cảnh", page.evaluate("document.getElementById('back-btn').hidden"))
+    t_box = time.time()
+    # 2) về căn phòng sau ~1s
+    page.wait_for_function("Math.abs(Camera.vb.x - Art.ROOM_VIEW.x) < 1 && Math.abs(Camera.vb.w - Art.ROOM_VIEW.w) < 1", timeout=3000)
+    dt = time.time() - t_box + 0.6 + 0.0
+    check("Ở cảnh hộp ~1s rồi về căn phòng (ROOM_VIEW)", 0.9 <= dt + 0.0 <= 2.2, f"{dt:.2f}s")
     page.screenshot(path="/tmp/p9_room.png")
-    time.sleep(1.2)
-    v2 = vb(page)
-    check("Camera đang lùi ra (viewBox rộng dần)", v2["w"] > v["w"] + 20, f"{v['w']:.0f} -> {v2['w']:.0f}")
-    page.screenshot(path="/tmp/p9_zoomout.png")
-
-    # Tới cánh cửa
-    page.wait_for_function("Math.abs(Camera.vb.w - Art.WALL_VIEW.w) < 1", timeout=5000)
-    time.sleep(0.7)
-    check("Camera lùi tới góc nhìn cánh cửa (WALL_VIEW)", True)
-    wall_op = ev(page, "return getComputedStyle(R._refs.wall).opacity")
-    clip = ev(page, "return R._refs.room.getAttribute('clip-path')")
-    check("Bức tường hiện lại, căn phòng nằm gọn sau ô cửa", float(wall_op) > 0.95 and clip == "url(#doorClip)", f"opacity={wall_op} clip={clip}")
-    page.screenshot(path="/tmp/p9_wall.png")
+    # 3) xoay về cửa
+    time.sleep(1.0)
+    vm = vb(page)
+    check("Đang xoay: camera trượt sang phải", vm["x"] > page.evaluate("Art.ROOM_VIEW.x") + 20, f"x={vm['x']:.0f}")
+    page.screenshot(path="/tmp/p9_turn.png")
+    page.wait_for_function("Math.abs(Camera.vb.x - Art.TURN_END_VIEW.x) < 1 && Math.abs(Camera.vb.w - Art.TURN_END_VIEW.w) < 1", timeout=5000)
+    page.screenshot(path="/tmp/p9_turned.png")
+    check("Xoay xong: nhìn thấy phòng phía đối diện có cánh cửa, không còn bàn", page.evaluate("document.querySelectorAll('.turn-art path').length") >= 8)
+    # 4) zoom về cửa, còn khoảng trống thì dừng
+    page.wait_for_function("Math.abs(Camera.vb.w - Art.DOOR_ZOOM_VIEW.w) < 0.5", timeout=6000)
+    tz = time.time()
+    time.sleep(0.4)
+    page.screenshot(path="/tmp/p9_doorzoom.png")
+    check("Zoom xong: vẫn là cảnh phòng, chưa hiện True ending", page.evaluate("Scenes.current === Scenes._registry.room"))
+    page.wait_for_function("Scenes.current === Scenes._registry.endingEN", timeout=4000)
+    dt = time.time() - tz
+    check("Đợi ~1s sau khi zoom rồi mới hiện True ending", 0.9 <= dt <= 1.8, f"{dt:.2f}s")
 
     # True ending
-    page.wait_for_function("Scenes.current === Scenes._registry.endingEN", timeout=4000)
     page.wait_for_selector(".end-en")
     time.sleep(0.4)
     first = page.evaluate("[...document.querySelectorAll('.ee-part')].map(e=>e.classList.contains('show'))")
@@ -118,7 +132,7 @@ with sync_playwright() as p:
     t = page.inner_text(".end-en")
     check("True ending: có tiêu đề 'True ending'", "True ending" in t, t.replace("\n", " | "))
     check("True ending: có đoạn 'How was this space created?...' đầy đủ", page.evaluate("I18N.en.ending.quote") in t and "forgotten by the very person who created it" in t)
-    check("True ending: có 'More information:' + link bấm được", "More information:" in t and page.evaluate("document.querySelector('.ee-link').tagName") == "A" and page.get_attribute(".ee-link", "href") == "https://example.com/more")
+    check("True ending: link 'After the end?... | Untitled' trỏ tới gitbook", "More information: After the end?... | Untitled" in t and page.get_attribute(".ee-link", "href") == "https://bertha.gitbook.io/untitled", t.replace("\n", " | "))
     check("Link mở tab mới, an toàn (rel noopener)", page.get_attribute(".ee-link", "target") == "_blank" and "noopener" in page.get_attribute(".ee-link", "rel"))
     check("True ending: nền trắng, không có nút nào", page.locator("button:visible").count() == 0 and page.evaluate("getComputedStyle(document.querySelector('.end-en')).backgroundColor") == "rgb(255, 255, 255)")
     check("True ending: hết mọi khóa tương tác (link bấm được)", page.evaluate("State._locks") == 0 and page.evaluate("document.getElementById('blocker').hidden"))
@@ -126,14 +140,20 @@ with sync_playwright() as p:
     page.keyboard.press("Escape"); time.sleep(0.2)
     check("Esc không làm gì ở True ending", page.evaluate("!!document.querySelector('.end-en')"))
 
-    print("== EN: chưa có link (tạm hiện '(link)') ==")
+    print("== EN: URL rỗng (tạm hiện '(link)') ==")
     to_video(page)
-    page.evaluate("Object.assign(Config, {EN_VIDEO_PLAY_MS: 300, EN_VIDEO_GLITCH_MS: 300, EN_VIDEO_DEAD_MS: 100, EN_LEAVE_DELAY_MS: 100, EN_LEAVE_MS: 400, EN_LEAVE_HOLD_MS: 100, END_EN_STEP_MS: 300})")
+    page.evaluate("Config.MORE_INFO_URL = ''")
+    page.evaluate("Object.assign(Config, {EN_VIDEO_PLAY_MS: 300, EN_VIDEO_GLITCH_MS: 300, EN_BLACK_HOLD_MS: 600, EN_THAT_ALL_AT_MS: 100, EN_BOX_HOLD_MS: 100, EN_TURN_MS: 400, EN_DOOR_ZOOM_MS: 400, EN_LEAVE_HOLD_MS: 100, END_EN_STEP_MS: 300})")
     ev(page, "State.solved.mine = State.solved.sudoku = State.solved.nono = true; R._syncLamps();")
     press_play(page)
     page.wait_for_selector(".ee-more.show", timeout=15000)
     t = page.inner_text(".end-en")
-    check("Chưa có MORE_INFO_URL: hiện '(link)' không bấm được", "More information: (link)" in t and page.locator("a.ee-link").count() == 0, t.replace("\n", " | "))
+    check("URL rỗng: hiện '(link)' không bấm được", "More information: (link)" in t and page.locator("a.ee-link").count() == 0, t.replace("\n", " | "))
+
+    print("== Thư ==")
+    to_video(page)  # tải lại trang VI->EN chỉ để có phòng; kiểm thư ở tuyến VI bên dưới
+    L = page.evaluate("I18N.vi.letter")
+    check("Thư: 3 đoạn đúng nội dung mới", len(L["paragraphs"]) == 3 and L["paragraphs"][0].startswith("Hôm nay nhân ngày 4/7/2026, ngày mẹ bước qua tuổi 48") and "mẹ đừng gian lận nhé." in L["paragraphs"][1] and "Con tin mẹ làm được" in L["paragraphs"][2], str(L["paragraphs"]))
 
     print("== VI: không bị ảnh hưởng ==")
     check("Cảnh endingEN đã đăng ký, endingVI vẫn còn", page.evaluate("!!Scenes._registry.endingEN && !!Scenes._registry.endingVI"))

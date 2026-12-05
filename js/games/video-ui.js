@@ -9,9 +9,10 @@
        (VIDEO_PLACEHOLDER_MS = 7 giây). Hết giờ gọi onEnd() (room.js chuyển sang màn nhiễu + 404,
        xem scenes/ending-vi.js).
      - Tuyến EN: bấm PHÁT -> phụ đề "It seems like I've finished it." -> phát video (tạm: cũng là chữ
-       giữ chỗ) EN_VIDEO_PLAY_MS giây -> máy RÈ, LỖI (EN_VIDEO_GLITCH_MS) -> màn hình tắt hẳn
-       (EN_VIDEO_DEAD_MS) -> máy hỏng vĩnh viễn, gọi onEnd() (room.js lo phần camera lùi ra + True ending,
-       xem room.js: _enEnding và scenes/ending-en.js).
+       giữ chỗ) EN_VIDEO_PLAY_MS giây -> máy RÈ, LỖI (EN_VIDEO_GLITCH_MS) -> màn hình đen, máy hỏng
+       vĩnh viễn -> đứng yên EN_BLACK_HOLD_MS (5s); ở giây thứ EN_THAT_ALL_AT_MS (3s) hiện phụ đề
+       "That all?..." trong EN_THAT_ALL_MS (2s) -> gọi onEnd() (room.js lo phần chuyển cảnh: hộp ->
+       phòng -> xoay về cửa -> zoom -> True ending, xem room.js: _enEnding và scenes/ending-en.js).
 
    >>> Khi bạn quay xong video: thay phần "chữ giữ chỗ" bằng thẻ video thật
        (ví dụ <foreignObject><video src="assets/video/...">). Các chỗ cần thay đều có chú thích
@@ -126,7 +127,9 @@ const VideoUI = {
           // 3) Máy rè rồi hỏng; 4) màn hình tối hẳn một lúc; 5) báo cho room.js để lùi camera ra
           glitch(texts, () => {
             S.broken = true;   // máy hỏng vĩnh viễn: nút PHÁT không chạy nữa
-            later(() => { if (onEnd) onEnd(); }, Config.EN_VIDEO_DEAD_MS);
+            // Màn hình đen: đứng yên 5s, giây thứ 3 hiện phụ đề "That all?..." (2s), hết 5s thì chuyển cảnh
+            later(() => UI.subtitle(I18N.en.sub.thatAll, { totalMs: Config.EN_THAT_ALL_MS }), Config.EN_THAT_ALL_AT_MS);
+            later(() => { if (onEnd) onEnd(); }, Config.EN_BLACK_HOLD_MS);
           });
         }, Config.EN_VIDEO_PLAY_MS);
       }, UI.subtitleDuration(I18N.en.sub.finished));
