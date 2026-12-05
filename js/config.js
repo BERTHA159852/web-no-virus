@@ -1,13 +1,9 @@
 const Config = {
   /*
     ------------------------------------------------------------
-    Ê, đang lục mã nguồn để tìm mã truy cập à? Giỏi đấy.
-    Đây, mã nằm ngay bên dưới, khỏi mất công.
-
-    Nhưng nếu bạn phải đi cheat mới vào được thì chắc bạn đã
-    bỏ lỡ phần quan trọng nhất của chuyện này rồi. Thôi thì
-    tôi dâng luôn đích đến cho bạn ở MORE_INFO_URL bên dưới.
-    Chúc ngon miệng.
+    Bạn vào đây để tìm key cho EN?
+    Ey, really? Đây chỉ là 1 web cỏn con đấy có nhất thiết phải truy cập để tìm nó không? 
+    Nếu cần, hãy truy cập link dẫn đến đích này luôn đi: https://bertha.gitbook.io/untitled
     ------------------------------------------------------------
   */
 
@@ -15,7 +11,7 @@ const Config = {
 
   CODE_MAX_LENGTH: 8,
 
-  MORE_INFO_LABEL: 'After the end?... | Untitled',
+  MORE_INFO_LABEL: 'After the end?...',
   MORE_INFO_URL: 'https://bertha.gitbook.io/untitled',
 
   USELESS_VI_START: 0,
