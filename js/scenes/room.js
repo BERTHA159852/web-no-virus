@@ -76,12 +76,8 @@ Scenes.register('room', {
       if (State.lang === 'en') this._enEnding();
       else Scenes.go('endingVI', null, { instant: true });
     });
-<<<<<<< HEAD
-
-=======
     // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game; hết 7s chữ giữ chỗ -> màn nhiễu + 404 (VI)
     this._video = VideoUI.create(dev.items.video.parts, () => Scenes.go('endingVI', null, { instant: true }));
->>>>>>> 950de351ba9c7865dc70294224b76473ab5f61c3
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
     refs.boxHit.addEventListener('click', () => this._clickBox());
