@@ -50,12 +50,16 @@ const Art = {
     line([[1200, 140], [1600, 0]]);
     line([[400, 680], [0, 900]]);
     line([[1200, 680], [1600, 900]]);
-    // Cánh cửa ở giữa tường cuối: khung, hai ô panel, tay nắm (khung cảnh nên không tô màu)
+    // Cánh cửa ở giữa tường cuối, VẪN ĐANG MỞ (như lúc người chơi mở cửa ở đầu game): chỉ còn khung cửa
+    // (hở phía dưới) và cánh cửa xoay về phía người nhìn, co lại thành dải hẹp sát bản lề.
+    // Nhìn từ phía đối diện nên bản lề nằm bên PHẢI (ngược với ảnh ban đầu). Khung cảnh nên không tô màu.
     line([[735, 680], [735, 350], [865, 350], [865, 680]]);
-    line([[747, 366], [853, 366], [853, 480], [747, 480], [747, 366]]);
-    line([[747, 506], [853, 506], [853, 666], [747, 666], [747, 506]]);
-    const knob = this.RT(2, 845, 560);
-    Draw.path(g, Draw.circle(knob[0], knob[1], 2.2), 'ns');
+    const leaf = line([[865, 350], [838, 374], [838, 656], [865, 680], [865, 350]]);
+    leaf.setAttribute('class', 'ns door-leaf');
+    line([[858, 388], [845, 398], [845, 470], [858, 478]]);    // hai ô panel trên cánh cửa
+    line([[858, 504], [845, 512], [845, 640], [858, 650]]);
+    const knob = this.RT(2, 841, 560);
+    Draw.path(g, Draw.circle(knob[0], knob[1], 1.2), 'ns');
 
     // Xoay xong: nhìn trọn tấm k=2 (giống ROOM_VIEW nhưng dịch sang phải 2 tấm)
     const e = this.RT(2, 0, 0);

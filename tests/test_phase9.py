@@ -84,12 +84,10 @@ with sync_playwright() as p:
     page.wait_for_function("document.getElementById('subtitle').textContent === 'That all?...'", timeout=2000)
     dt = time.time() - tb
     check("Phụ đề 'That all?...' hiện ở giây ~3 sau khi đen", 2.8 <= dt <= 3.4, f"{dt:.2f}s")
-    page.wait_for_function("document.getElementById('subtitle').textContent === ''", timeout=3000)
-    dt2 = time.time() - tb
-    check("Phụ đề 'That all?...' tồn tại ~2s (hết ở giây ~5)", 4.8 <= dt2 <= 5.4, f"{dt2:.2f}s")
     wait_state(page, "leaving", timeout=2000)
-    dt3 = time.time() - tb
-    check("Chuyển cảnh ở giây ~5 sau khi đen", 4.8 <= dt3 <= 5.5, f"{dt3:.2f}s")
+    dt2 = time.time() - tb
+    check("Hết 'That all?...' (2s) thì chuyển cảnh ở giây ~5", 4.8 <= dt2 <= 5.5, f"{dt2:.2f}s")
+    check("Bắt đầu chuyển cảnh: hiện phụ đề 'What a useless room. Let's get rid of it.'", sub(page) == "What a useless room. Let's get rid of it.", sub(page))
 
     # 1) cảnh chiếc hộp (5 món)
     time.sleep(0.6)
@@ -111,6 +109,8 @@ with sync_playwright() as p:
     page.wait_for_function("Math.abs(Camera.vb.x - Art.TURN_END_VIEW.x) < 1 && Math.abs(Camera.vb.w - Art.TURN_END_VIEW.w) < 1", timeout=5000)
     page.screenshot(path="/tmp/p9_turned.png")
     check("Xoay xong: nhìn thấy phòng phía đối diện có cánh cửa, không còn bàn", page.evaluate("document.querySelectorAll('.turn-art path').length") >= 8)
+    lf = page.locator(".turn-art .door-leaf").bounding_box()
+    check("Cánh cửa vẫn MỞ: cánh cửa là dải hẹp sát bản lề (bên phải), không che ô cửa", lf is not None and lf["width"] < lf["height"] * 0.25, str(lf))
     # 4) zoom về cửa, còn khoảng trống thì dừng
     page.wait_for_function("Math.abs(Camera.vb.w - Art.DOOR_ZOOM_VIEW.w) < 0.5", timeout=6000)
     tz = time.time()
@@ -132,8 +132,18 @@ with sync_playwright() as p:
     t = page.inner_text(".end-en")
     check("True ending: có tiêu đề 'True ending'", "True ending" in t, t.replace("\n", " | "))
     check("True ending: có đoạn 'How was this space created?...' đầy đủ", page.evaluate("I18N.en.ending.quote") in t and "forgotten by the very person who created it" in t)
-    check("True ending: link 'After the end?... | Untitled' trỏ tới gitbook", "More information: After the end?... | Untitled" in t and page.get_attribute(".ee-link", "href") == "https://bertha.gitbook.io/untitled", t.replace("\n", " | "))
-    check("Link mở tab mới, an toàn (rel noopener)", page.get_attribute(".ee-link", "target") == "_blank" and "noopener" in page.get_attribute(".ee-link", "rel"))
+    check("True ending: link 'After the end?... | Untitled' trỏ tới gitbook", "More information: After the end?... | Untitled" in t and page.get_attribute(".ee-more", "data-href") == "https://bertha.gitbook.io/untitled", t.replace("\n", " | "))
+    check("Dòng link là vùng bấm (role=link, trỏ gitbook)", page.get_attribute(".ee-more", "role") == "link" and page.get_attribute(".ee-more", "data-href") == "https://bertha.gitbook.io/untitled")
+    bb = page.locator(".ee-more").bounding_box()
+    sp = page.locator(".ee-link").bounding_box()
+    check("Vùng bấm rộng hơn chữ link", bb["width"] > sp["width"] + 100 and bb["height"] > sp["height"] + 10, f"{bb['width']:.0f}x{bb['height']:.0f} vs {sp['width']:.0f}x{sp['height']:.0f}")
+    page.evaluate("window.__opened=[]; window.open=(u,t,f)=>{window.__opened.push([u,t,f]);return null;}; true")
+    page.mouse.click(bb["x"] + 8, bb["y"] + bb["height"]/2)     # bấm vào mép TRÁI vùng, xa chữ link
+    check("Bấm vào khu vực chứa link (không cần trúng chữ) -> mở trang gitbook trong tab mới", page.evaluate("window.__opened.length") == 1 and page.evaluate("window.__opened[0][0]") == "https://bertha.gitbook.io/untitled" and page.evaluate("window.__opened[0][1]") == "_blank" and "noopener" in page.evaluate("window.__opened[0][2]"), str(page.evaluate("window.__opened")))
+    page.mouse.click(bb["x"] + bb["width"] - 8, bb["y"] + 4)    # góc phải trên của vùng
+    check("Bấm góc khác của vùng cũng mở", page.evaluate("window.__opened.length") == 2)
+    page.mouse.click(bb["x"] + bb["width"]/2, bb["y"] - 80)     # ngoài vùng
+    check("Bấm ngoài vùng không mở gì", page.evaluate("window.__opened.length") == 2)
     check("True ending: nền trắng, không có nút nào", page.locator("button:visible").count() == 0 and page.evaluate("getComputedStyle(document.querySelector('.end-en')).backgroundColor") == "rgb(255, 255, 255)")
     check("True ending: hết mọi khóa tương tác (link bấm được)", page.evaluate("State._locks") == 0 and page.evaluate("document.getElementById('blocker').hidden"))
     check("Tiêu đề tab vẫn là Untitled", page.title() == "Untitled", page.title())

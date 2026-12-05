@@ -280,6 +280,10 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
 .ee-part.show { opacity: 1; }
 .ee-title { margin: 0 0 1.6rem; font-size: 2rem; font-weight: 400; letter-spacing: 0.12em; }
 .ee-quote { margin: 0 0 2.4rem; font-size: 1.15rem; line-height: 1.8; font-style: italic; }
-.ee-more { margin: 0; font-size: 1rem; color: var(--ink-soft); }
+.ee-more { margin: 0; padding: 1rem 1.5rem; font-size: 1rem; color: var(--ink-soft); }
+.ee-more.ee-clickable { cursor: pointer; }          /* cả dòng là vùng bấm */
+.ee-more.ee-clickable:hover .ee-link,
+.ee-more.ee-clickable:focus-visible .ee-link { font-weight: 700; }
+.ee-more.ee-clickable:focus-visible { outline: 1.5px solid var(--ink); }
 .ee-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
 .ee-link-empty { text-decoration: none; color: var(--ink-soft); }

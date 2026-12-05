@@ -76,12 +76,7 @@ Scenes.register('room', {
       if (State.lang === 'en') this._enEnding();
       else Scenes.go('endingVI', null, { instant: true });
     });
-<<<<<<< HEAD
 
-=======
-    // Máy video (giai đoạn 8): nút PHÁT chỉ chạy khi đủ 3 game; hết 7s chữ giữ chỗ -> màn nhiễu + 404 (VI)
-    this._video = VideoUI.create(dev.items.video.parts, () => Scenes.go('endingVI', null, { instant: true }));
->>>>>>> 9bf63ca5addd552d2388a8aa8e022b64690365d8
     refs.doorHit.addEventListener('click', () => this._openDoor());
     refs.tableHit.addEventListener('click', () => this._openTable());
     refs.boxHit.addEventListener('click', () => this._clickBox());
@@ -358,10 +353,11 @@ Scenes.register('room', {
 
   /* ---------- Kết thúc tuyến EN: chuyển cảnh cuối ----------
      Gọi khi máy video EN đã rè xong, đen màn hình và đứng yên 5s (xem video-ui.js).
+       0) phụ đề "What a useless room. Let's get rid of it." hiện ngay lúc bắt đầu
        1) cắt về cảnh chiếc hộp (5 món), ở lại EN_BOX_HOLD_MS (1s)
        2) cắt về góc bao quát căn phòng
        3) xoay người về phía cánh cửa (trượt ngang qua bức tường hông sang "phòng phía đối diện", trống rỗng,
-          đối xứng với căn phòng ban đầu, ở giữa là cánh cửa)
+          đối xứng với căn phòng ban đầu, ở giữa là cánh cửa VẪN ĐANG MỞ)
        4) zoom về phía cánh cửa, dừng khi quanh cửa vẫn còn khoảng trống, đợi EN_LEAVE_HOLD_MS (1s)
        5) màn True ending (scenes/ending-en.js)
      Tương tác vẫn bị khóa suốt quá trình (máy video giữ khóa cho đến khi rời cảnh). Không có Back. */
@@ -372,6 +368,7 @@ Scenes.register('room', {
     UI.setBack(null);
     this._lock();
 
+    UI.subtitle(I18N.en.sub.leave);                   // phụ đề hiện ngay khi bắt đầu chuyển cảnh
     await this._cut(this._dev.interiorView);          // 1) cảnh chiếc hộp
     if (!this._alive) return;
     await Draw.wait(Config.EN_BOX_HOLD_MS);

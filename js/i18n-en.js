@@ -32,6 +32,8 @@ I18N.en = {
     uselessWhy: "It's such a useless button, why am I wasting my time on it?",
     // Bấm PHÁT khi đã giải đủ 3 game
     finished: "It seems like I've finished it.",
+    // Hiện ngay khi bắt đầu chuyển cảnh về chiếc hộp (sau "That all?...")
+    leave: "What a useless room. Let's get rid of it.",
     // Hiện khi màn hình máy video đã đen được 3 giây (xem Config.EN_THAT_ALL_AT_MS)
     thatAll: 'That all?...'
   },
