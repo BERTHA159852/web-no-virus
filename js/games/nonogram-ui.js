@@ -1,25 +1,8 @@
-/* ============================================================
-   games/nonogram-ui.js  -  Giao diện của máy Nonogram (vẽ bằng SVG, gắn vào màn hình
-   của máy trong cảnh chi tiết). Luật chơi nằm ở nonogram.js; file này chỉ lo:
-     - vẽ lưới 10x10 cùng dãy số gợi ý (bên trái và phía trên)
-     - chuột: trái = tô đen, phải = đánh X (kéo chuột để tô liền nhiều ô)
-     - 3 nút vật lý: reset, ô đen, X (nút X nhấn xuống thì trái/phải đổi công dụng,
-       giống nút cắm cờ của dò mìn; nút ô đen hoặc bấm lại nút X thì nhả lên)
-     - điền sai quá 3 ô thì báo đỏ rồi tự reset; thắng; phụ đề "game dễ"
-
-   Quy ước tuyến:
-     VI: reset giữ NGUYÊN đề; thắng xong thì máy khóa hẳn.
-     EN: reset tạo đề MỚI; thắng xong vẫn bấm reset để chơi đề mới.
-   ============================================================ */
-
 const NonoUI = {
+  CELL: 24,
+  SLOT: 15,
+  OX: 117, OY: 117,
 
-  CELL: 24,            // cỡ một ô (đơn vị máy); 10 ô = 240
-  SLOT: 15,            // bề rộng/cao một ô chữ gợi ý; tối đa 5 số mỗi dòng = 75
-  OX: 117, OY: 117,    // góc trên trái của lưới (chừa chỗ cho số gợi ý bên trái và phía trên)
-
-  // parts = Devices...items.nono.parts: { screen, buttons: {reset, black, cross}, grid }
-  // onWin: hàm gọi khi thắng (room.js dùng để tự thoát về hộp)
   create(parts, onWin) {
     const CELL = this.CELL, SLOT = this.SLOT, OX = this.OX, OY = this.OY;
     const NG = Nonogram, W = NG.W;
@@ -27,16 +10,15 @@ const NonoUI = {
 
     const S = {
       board: null, game: null,
-      xMode: false,        // nút X đang nhấn: trái/phải đổi công dụng
-      over: false,         // ván đã thắng
-      busy: false,         // đang báo đỏ (thua)
-      resetCount: 0,       // số lần reset (kể cả tự reset khi thua) -> điều kiện phụ đề ở VI
-      everSolved: false,   // đã từng thắng (phụ đề "game dễ" chỉ xét ở lần thắng đầu)
-      drag: null,          // đang kéo chuột: { type, value } hoặc null
+      xMode: false,
+      over: false,
+      busy: false,
+      resetCount: 0,
+      everSolved: false,
+      drag: null,
       locks: 0, timers: []
     };
 
-    /* ---------- Dãy số gợi ý (vẽ lại mỗi khi có đề mới) ---------- */
     const clueLayer = Draw.el('g', null, grid);
     const drawClues = () => {
       while (clueLayer.firstChild) clueLayer.removeChild(clueLayer.firstChild);
@@ -60,7 +42,6 @@ const NonoUI = {
       });
     };
 
-    /* ---------- Dựng lưới 100 ô ---------- */
     const cells = [];
     for (let i = 0; i < NG.N; i++) {
       const x = OX + (i % W) * CELL, y = OY + Math.floor(i / W) * CELL;
@@ -74,13 +55,12 @@ const NonoUI = {
       mark.style.display = 'none';
       cells.push({ rect: rect, mark: mark });
     }
-    // Đường kẻ đậm sau mỗi 5 ô để dễ đếm (không nhận chuột)
+
     [0, 5, 10].forEach((k) => {
       Draw.el('path', { d: 'M' + (OX + k * CELL) + ' ' + OY + 'V' + (OY + 10 * CELL), 'class': 'ng-guide' }, grid);
       Draw.el('path', { d: 'M' + OX + ' ' + (OY + k * CELL) + 'H' + (OX + 10 * CELL), 'class': 'ng-guide' }, grid);
     });
 
-    /* ---------- Vẽ lại theo trạng thái ---------- */
     const paint = () => {
       const g = S.game;
       for (let i = 0; i < NG.N; i++) {
@@ -90,7 +70,6 @@ const NonoUI = {
       }
     };
 
-    // Bật/tắt khả năng nhận click của lưới và các nút theo hoàn cảnh
     const refresh = () => {
       const vi = State.lang !== 'en';
       const live = !S.over && !S.busy;
@@ -101,7 +80,6 @@ const NonoUI = {
       btn.cross.classList.toggle('pressed', S.xMode);
     };
 
-    /* ---------- Thua / thắng / reset ---------- */
     const lock = () => { S.locks++; State.lock(); };
     const unlock = () => { if (S.locks > 0) { S.locks--; State.unlock(); } };
 
@@ -113,7 +91,6 @@ const NonoUI = {
       drawClues(); paint(); refresh();
     };
 
-    // Reset: VI giữ nguyên đề, EN tạo đề mới
     const doReset = () => {
       S.resetCount++;
       if (State.lang === 'en') S.board = NG.generate();
@@ -127,7 +104,7 @@ const NonoUI = {
         parts.screen.classList.remove('flash');
         S.busy = false;
         unlock();
-        doReset();                  // điền sai quá 3 ô = tự reset (tính như một lần reset)
+        doReset();
       }, 700));
     };
 
@@ -137,17 +114,15 @@ const NonoUI = {
       State.solved.nono = true;
       const first = !S.everSolved;
       S.everSolved = true;
-      // Phụ đề "game dễ": chỉ ở lần thắng đầu, chưa từng đánh X trong ván đó;
-      // ở VI còn đòi chưa reset lần nào (giống dò mìn)
+
       const noReset = State.lang === 'en' || S.resetCount === 0;
       if (first && S.game.xPlaced === 0 && noReset) {
         const list = I18N[State.lang === 'en' ? 'en' : 'vi'].sub.easy;
         UI.subtitle(list[Math.floor(Math.random() * list.length)]);
       }
-      if (onWin) S.timers.push(setTimeout(onWin, 900));   // chờ 0,9s rồi thoát giao diện
+      if (onWin) S.timers.push(setTimeout(onWin, 900));
     };
 
-    // Sau mỗi thay đổi: kiểm tra thua / thắng. Trả về true nếu ván đã kết thúc.
     const afterChange = () => {
       paint();
       if (S.game.wrongCount() > 3) { lose(); return true; }
@@ -155,18 +130,15 @@ const NonoUI = {
       return false;
     };
 
-    /* ---------- Chuột trên lưới ---------- */
     const idxOf = (el) => (el && el.getAttribute && el.classList && el.classList.contains('ng-cell'))
       ? Number(el.getAttribute('data-i')) : -1;
     const canAct = () => !S.over && !S.busy && !State.isLocked();
 
-    // Loại nét của nút chuột: mặc định trái = đen, phải = X; nút X nhấn xuống thì đổi ngược
     const typeOf = (button) => {
       const leftIsBlack = !S.xMode;
       return ((button === 0) === leftIsBlack) ? 1 : 2;
     };
 
-    // Áp một nét lên ô i. Tô thêm chỉ vào ô TRỐNG; xóa chỉ ở ô cùng loại.
     const applyTo = (i, type, value) => {
       const cur = S.game.cells[i];
       if (value !== 0 && cur !== 0) return false;
@@ -180,9 +152,9 @@ const NonoUI = {
       e.preventDefault();
       const type = typeOf(e.button);
       const cur = S.game.cells[i];
-      // Bấm vào ô đã có đúng loại nét này -> xóa; ngược lại -> tô (đè lên loại khác nếu cần)
+
       let value = (cur === type) ? 0 : type;
-      if (value !== 0 && cur !== 0) S.game.cells[i] = 0;      // đổi đen <-> X trực tiếp
+      if (value !== 0 && cur !== 0) S.game.cells[i] = 0;
       S.drag = { type: type, value: value };
       applyTo(i, type, value);
       afterChange();
@@ -197,7 +169,6 @@ const NonoUI = {
     window.addEventListener('mouseup', onUp);
     window.addEventListener('blur', onUp);
 
-    /* ---------- 3 nút vật lý ---------- */
     btn.reset.addEventListener('click', () => {
       if (S.busy || State.isLocked()) return;
       if (S.over && State.lang !== 'en') return;
@@ -205,7 +176,7 @@ const NonoUI = {
     });
     btn.cross.addEventListener('click', () => {
       if (S.over || S.busy || State.isLocked()) return;
-      S.xMode = !S.xMode; refresh();               // bấm lại để nhả lên
+      S.xMode = !S.xMode; refresh();
     });
     btn.black.addEventListener('click', () => {
       if (S.over || S.busy || State.isLocked()) return;
@@ -214,8 +185,8 @@ const NonoUI = {
 
     return {
       state: S,
-      paint: paint,          // (cho kiểm thử) vẽ lại sau khi chỉnh trạng thái trực tiếp
-      // Gọi trước khi vào cảnh chi tiết: lần đầu thì tạo đề
+      paint: paint,
+
       ensure() {
         if (!S.board) { S.board = NG.generate(); newGame(); }
       },

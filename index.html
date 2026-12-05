@@ -9,23 +9,15 @@
 </head>
 <body>
   <div id="app">
-    <!-- Nơi các cảnh được vẽ vào -->
     <div id="stage"></div>
 
-    <!-- Nút Back góc trên bên trái (ẩn khi không cần) -->
     <button id="back-btn" class="back-btn" type="button" aria-label="Back" hidden>&larr;</button>
 
-    <!-- Lớp trong suốt chặn mọi click khi đang bị khóa tương tác -->
     <div id="blocker" class="blocker" hidden></div>
 
-    <!-- Phụ đề (luôn nằm trên cùng, không nhận click) -->
     <div id="subtitle" class="subtitle" aria-live="polite"></div>
   </div>
 
-  <!--
-    Thứ tự nạp RẤT QUAN TRỌNG: file nào dùng thứ gì thì thứ đó phải được nạp trước.
-    config -> state -> chữ (i18n) -> ui -> các cảnh -> main (khởi động)
-  -->
   <script src="js/config.js"></script>
   <script src="js/state.js"></script>
   <script src="js/i18n-vi.js"></script>
@@ -46,8 +38,6 @@
   <script src="js/scenes/room.js"></script>
   <script src="js/scenes/ending-vi.js"></script>
   <script src="js/scenes/ending-en.js"></script>
-  <!-- CHEAT: xóa dòng bên dưới (và file js/cheats.js) khi đã làm xong -->
-  <script src="js/cheats.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

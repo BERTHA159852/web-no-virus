@@ -1,10 +1,3 @@
-/* ============================================================
-   scenes.css  -  Giao diện của cảnh phòng (hình vẽ SVG).
-   ============================================================ */
-
-/* ---------- Bảng màu vật thể ----------
-   Quy ước: khung cảnh (tường, phòng, cửa) KHÔNG màu; chỉ vật thể mới có màu.
-   Mọi vật thể thêm về sau hãy dùng/ thêm màu ở đây cho đồng bộ. */
 :root {
   --wood-top: #d9a566;
   --wood-front: #b98046;
@@ -19,7 +12,6 @@
   --letter-flap: #fbf4de;
   --seal: #b8322a;
 
-  /* Nội thất hộp và các máy */
   --tray: #7a5a3c;
   --tray-in: #e9dcc3;
   --metal: #c9ced3;
@@ -31,10 +23,9 @@
   --led: #ffb02e;
   --cable: #3b3b3b;
   --x-red: #d12b20;
-  --o-green: #1f9d3a;   /* xanh lục (trước là xanh nước biển #1e63d6) */
+  --o-green: #1f9d3a;
 }
 
-/* Khung 16:9 ở giữa màn hình; phần thừa hai bên (nếu có) là nền trắng */
 .world {
   position: absolute;
   left: 50%;
@@ -51,7 +42,6 @@
   overflow: hidden;
 }
 
-/* Mặc định mọi nét đều chỉ để nhìn, không nhận click */
 .art path {
   fill: none;
   stroke: var(--ink);
@@ -60,16 +50,13 @@
   pointer-events: none;
 }
 
-/* Nét đã vẽ xong: dày cố định 2px dù zoom thế nào */
 .art .ns {
   vector-effect: non-scaling-stroke;
   stroke-width: 2px;
 }
 
-/* Thân cánh cửa tô trắng để che căn phòng phía sau khi cửa còn đóng */
 .art .leaf-body { fill: var(--paper); }
 
-/* Vùng nhấn: vô hình, chỉ nhận click khi được bật (class "on") */
 .art .hit {
   fill: transparent;
   stroke: none;
@@ -79,11 +66,9 @@
   cursor: pointer;
 }
 
-/* Rê chuột vào vùng đang nhấn được: nét viền đậm lên một chút */
 .art .hit.on:hover ~ .hl,
 .art .hit.on:hover ~ g .hl { stroke-width: 3px; }
 
-/* ---------- Tô màu vật thể ---------- */
 .art .c-wood-top      { fill: var(--wood-top); }
 .art .c-wood-front    { fill: var(--wood-front); }
 .art .c-wood-leg      { fill: var(--wood-leg); }
@@ -97,7 +82,6 @@
 .art .c-paper-flap    { fill: var(--letter-flap); }
 .art .c-seal          { fill: var(--seal); }
 
-/* ---------- Nội thất hộp và các máy ---------- */
 .art .c-tray      { fill: var(--tray); }
 .art .c-tray-in   { fill: var(--tray-in); }
 .art .c-metal     { fill: var(--metal); }
@@ -109,13 +93,12 @@
 .art .c-btn-red   { fill: var(--btn-red); }
 .art .c-flag      { fill: var(--btn-red); }
 .art .c-ink-fill  { fill: var(--ink); }
-/* Nét tô màu riêng (đặt SAU quy tắc .ns để ghi đè độ dày) */
+
 .art .c-x-red     { stroke: var(--x-red); stroke-width: 4px; }
 .art .c-o-green   { stroke: var(--o-green); stroke-width: 4px; }
 .art .c-cable     { stroke: var(--cable); stroke-width: 3px; }
 .art .c-glyph     { stroke: var(--ink); }
 
-/* Chữ trong hình SVG */
 .art text {
   font-family: var(--font);
   fill: var(--ink);
@@ -128,11 +111,10 @@
 .art .c-engrave     { fill: #5a6168; letter-spacing: 0.08em; }
 .art .c-btn-text    { fill: var(--ink); }
 
-/* ---------- Bức thư (lớp HTML phủ lên cảnh bàn) ---------- */
 .letter-overlay {
   position: absolute;
   inset: 0;
-  z-index: 5;                       /* dưới nút Back (10), lớp chặn (20) và phụ đề (30) */
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -141,7 +123,7 @@
   transition: opacity 250ms ease;
 }
 .letter-overlay.show { opacity: 1; }
-.letter-overlay:not(.show) { pointer-events: none; }   /* đang mờ dần thì không chặn click xuống cảnh bàn */
+.letter-overlay:not(.show) { pointer-events: none; }
 .letter-paper {
   width: min(34rem, 84vw);
   max-height: 80vh;
@@ -156,7 +138,6 @@
 .letter-paper .letter-title { margin-bottom: 1.2rem; font-size: 1.2rem; }
 .letter-paper .letter-sign { margin: 1.4rem 0 0; text-align: right; font-style: italic; }
 
-/* ---------- Dò mìn (giai đoạn 4) ---------- */
 .art .c-screen { transition: fill 120ms; }
 .art .c-screen.flash { fill: #8b1a1a; }
 
@@ -176,7 +157,6 @@
 .art .mg-flag { fill: var(--btn-red); stroke: var(--ink); stroke-width: 0.8px; pointer-events: none; }
 .art .mg-start { fill: #1f9d3a; font-weight: 700; font-family: Arial, Helvetica, sans-serif; }
 
-/* ---------- Sudoku (giai đoạn 5) ---------- */
 .art .sg-cell { fill: #f4f6f7; stroke: #8a949a; stroke-width: 0.7px; pointer-events: none; }
 .art .game-grid.active .sg-cell { pointer-events: all; cursor: pointer; }
 .art .game-grid.active .sg-cell:hover { fill: #e3e9ec; }
@@ -184,14 +164,12 @@
 .art .game-grid.active .sg-cell.sel:hover { fill: #ffe9a8; }
 .art .sg-box { stroke: var(--ink); stroke-width: 1.8px; pointer-events: none; }
 .art .sg-num { font-weight: 700; font-family: Arial, Helvetica, sans-serif; fill: #1f3b8a; }
-.art .sg-num.given { fill: #c62828; }          /* số gốc tô đỏ */
+.art .sg-num.given { fill: #c62828; }
 .art .sg-cand { font-family: Arial, Helvetica, sans-serif; fill: #5f7a99; }
 
-/* ---------- Chống menu chuột phải / bôi đen chữ (cả trang) ---------- */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn gõ được */
+input { -webkit-user-select: text; user-select: text; }
 
-/* ---------- Nonogram (giai đoạn 6) ---------- */
 .art .ng-cell { fill: #f4f6f7; stroke: #8a949a; stroke-width: 0.7px; pointer-events: none; }
 .art .game-grid.active .ng-cell { pointer-events: all; cursor: pointer; }
 .art .game-grid.active .ng-cell:not(.black):hover { fill: #dfe6ea; }
@@ -200,13 +178,10 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
 .art .ng-guide { stroke: #111; stroke-width: 1.4px; pointer-events: none; }
 .art .ng-clue { font-family: Arial, Helvetica, sans-serif; font-weight: 700; fill: var(--screen-text); }
 
-/* ---------- Nút vô dụng (giai đoạn 7) ---------- */
 .art .c-btn-red.pressed { fill: #8e2318; stroke-width: 3px; }
 
-/* ---------- Máy video + kết thúc VI (giai đoạn 8) ---------- */
 .art .c-video-text { fill: var(--screen-text); font-family: 'Courier New', monospace; }
 
-/* Màn nhiễu + code chạy nhanh */
 .jumpscare {
   position: absolute;
   inset: 0;
@@ -228,12 +203,11 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
   overflow: hidden;
   font-family: 'Courier New', monospace;
   font-size: 13px;
-  line-height: 16px;      /* phải khớp với 16 trong ending-vi.js */
+  line-height: 16px;
   color: #86c986;
   white-space: pre;
 }
 
-/* Trang 404 giống trang lỗi mặc định của LiteSpeed */
 .e404 {
   height: 100%;
   display: flex;
@@ -265,7 +239,6 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
 .e404-foot p:last-child { margin-bottom: 0; }
 .e404-foot a { color: #fff; text-decoration: underline; }
 
-/* ---------- Màn True ending (tuyến EN) ---------- */
 .end-en {
   height: 100%;
   display: flex;
@@ -281,7 +254,7 @@ input { -webkit-user-select: text; user-select: text; }   /* ô nhập mã vẫn
 .ee-title { margin: 0 0 1.6rem; font-size: 2rem; font-weight: 400; letter-spacing: 0.12em; }
 .ee-quote { margin: 0 0 2.4rem; font-size: 1.15rem; line-height: 1.8; font-style: italic; }
 .ee-more { margin: 0; padding: 1rem 1.5rem; font-size: 1rem; color: var(--ink-soft); }
-.ee-more.ee-clickable { cursor: pointer; }          /* cả dòng là vùng bấm */
+.ee-more.ee-clickable { cursor: pointer; }
 .ee-more.ee-clickable:hover .ee-link,
 .ee-more.ee-clickable:focus-visible .ee-link { font-weight: 700; }
 .ee-more.ee-clickable:focus-visible { outline: 1.5px solid var(--ink); }

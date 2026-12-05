@@ -1,23 +1,6 @@
-/* ============================================================
-   games/minesweeper.js  -  LOGIC THUẦN của dò mìn (không đụng tới giao diện).
-   Bảng 16x16, 40 mìn. Ô được đánh số idx = hàng * 16 + cột.
-
-     Minesweeper.generate()  -> bảng { mines, counts, start } đảm bảo giải được
-                                 bằng logic thuần (no-guess) kể từ ô `start`
-     Minesweeper.Game(board) -> một ván chơi trên bảng đó (mở ô, cắm cờ, chord)
-
-   "No-guess" ở đây nghĩa là: chỉ cần hai quy tắc suy luận sau là giải hết,
-   không bao giờ phải đoán mò:
-     1) Một số đã đủ mìn xung quanh -> các ô còn lại an toàn;
-        số ô chưa mở bằng đúng số mìn còn thiếu -> tất cả đều là mìn.
-     2) So sánh hai con số: nếu ô chưa mở của số A nằm trọn trong số B
-        thì phần chênh lệch của B có đúng (mìn B - mìn A) quả mìn.
-   ============================================================ */
-
 const Minesweeper = (function () {
   const W = 16, H = 16, N = W * H, MINES = 40;
 
-  // Danh sách chỉ số các ô láng giềng (tối đa 8 ô)
   const NEIGHBORS = [];
   for (let i = 0; i < N; i++) {
     const r = Math.floor(i / W), c = i % W, list = [];
@@ -31,7 +14,6 @@ const Minesweeper = (function () {
     NEIGHBORS.push(list);
   }
 
-  // Số mìn quanh từng ô
   function computeCounts(mines) {
     const counts = new Uint8Array(N);
     for (let i = 0; i < N; i++) {
@@ -42,11 +24,8 @@ const Minesweeper = (function () {
     return counts;
   }
 
-  /* ---------- Bộ giải bằng logic (dùng để kiểm tra bảng có no-guess không) ----------
-     Trả về true nếu giải hết được kể từ ô `start`.
-     Mỗi suy luận đều được tự kiểm tra với đáp án thật (assert) để bắt lỗi logic. */
   function isSolvable(mines, counts, start) {
-    const state = new Uint8Array(N);   // 0: chưa biết, 1: đã mở, 2: biết chắc là mìn
+    const state = new Uint8Array(N);
     let opened = 0;
 
     function reveal(first) {
@@ -69,7 +48,6 @@ const Minesweeper = (function () {
     while (progress && opened < N - MINES) {
       progress = false;
 
-      // Lập danh sách ràng buộc từ mọi số đã mở
       const cons = [];
       for (let i = 0; i < N; i++) {
         if (state[i] !== 1 || counts[i] === 0) continue;
@@ -78,14 +56,12 @@ const Minesweeper = (function () {
         if (unk.length) cons.push({ unk: unk, m: m, set: new Set(unk) });
       }
 
-      // Quy tắc 1
       for (const c of cons) {
         if (c.m === 0) { c.unk.forEach((j) => { if (state[j] === 0) { reveal(j); progress = true; } }); }
         else if (c.m === c.unk.length) { c.unk.forEach((j) => { if (state[j] === 0) { markMine(j); progress = true; } }); }
       }
       if (progress) continue;
 
-      // Quy tắc 2 (so sánh hai ràng buộc)
       outer:
       for (const a of cons) {
         for (const b of cons) {
@@ -101,9 +77,6 @@ const Minesweeper = (function () {
     return opened === N - MINES;
   }
 
-  /* ---------- Tạo bảng ----------
-     Ô `start` được chọn ngẫu nhiên và luôn là ô "0" (cả 8 ô quanh nó đều không có mìn),
-     nên bấm vào đó chắc chắn an toàn và mở ra một vùng. Thử lại đến khi bảng no-guess. */
   function generate(rand) {
     const random = rand || Math.random;
     for (let attempt = 1; attempt <= 20000; attempt++) {
@@ -111,7 +84,7 @@ const Minesweeper = (function () {
       const banned = new Set([start].concat(NEIGHBORS[start]));
       const pool = [];
       for (let i = 0; i < N; i++) if (!banned.has(i)) pool.push(i);
-      // Xáo trộn và lấy 40 ô đầu làm mìn
+
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(random() * (i + 1));
         const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
@@ -126,11 +99,6 @@ const Minesweeper = (function () {
     throw new Error('Không tạo được bảng no-guess');
   }
 
-  /* ============================================================
-     Game  -  một ván chơi trên một bảng cho trước.
-     Trạng thái: revealed[i], flagged[i]; started (đã bấm ô an toàn đầu tiên chưa).
-     Các hàm mở ô trả về { hitMine, opened } để giao diện vẽ lại.
-     ============================================================ */
   function Game(board) {
     this.board = board;
     this.revealed = new Uint8Array(N);
@@ -138,10 +106,9 @@ const Minesweeper = (function () {
     this.started = false;
     this.openedCount = 0;
     this.lost = false;
-    this.flagsPlaced = 0;     // tổng số lần cắm cờ trong ván (kể cả đã gỡ) -> để biết "no-flag"
+    this.flagsPlaced = 0;
   }
 
-  // Mở một ô (và lan ra nếu là ô 0). Trước lần bấm đầu: chỉ ô `start` được mở.
   Game.prototype.reveal = function (i) {
     const out = { hitMine: false, opened: [] };
     if (this.lost || this.revealed[i] || this.flagged[i]) return out;
@@ -162,7 +129,6 @@ const Minesweeper = (function () {
     return out;
   };
 
-  // Cắm / gỡ cờ. Trả về true nếu có thay đổi. Chưa bấm ô đầu tiên thì không cắm được.
   Game.prototype.toggleFlag = function (i) {
     if (this.lost || !this.started || this.revealed[i]) return false;
     this.flagged[i] = this.flagged[i] ? 0 : 1;
@@ -170,8 +136,6 @@ const Minesweeper = (function () {
     return true;
   };
 
-  // Chord: bấm vào số đã mở có đủ cờ xung quanh -> mở mọi ô chưa mở, chưa cắm cờ quanh nó.
-  // Nếu cờ cắm sai, một ô mìn bị mở và thua.
   Game.prototype.chord = function (i) {
     const out = { hitMine: false, opened: [] };
     if (this.lost || !this.started || !this.revealed[i] || this.board.counts[i] === 0) return out;
@@ -192,4 +156,4 @@ const Minesweeper = (function () {
   return { W: W, H: H, N: N, MINES: MINES, NEIGHBORS: NEIGHBORS, generate: generate, isSolvable: isSolvable, Game: Game };
 })();
 
-if (typeof module !== 'undefined') module.exports = Minesweeper;   // để chạy test bằng Node
+if (typeof module !== 'undefined') module.exports = Minesweeper;

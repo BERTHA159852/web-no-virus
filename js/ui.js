@@ -1,21 +1,8 @@
-/* ============================================================
-   ui.js  -  Các công cụ giao diện dùng chung:
-     UI.isMobileDevice()  - có phải điện thoại/máy tính bảng không
-     UI.subtitle(text)    - hiện phụ đề
-     UI.setBack(fn)       - bật/tắt nút Back (và phím Esc)
-     UI.blockBrowserMenus() - chặn menu chuột phải của trình duyệt
-     Scenes               - đăng ký và chuyển cảnh
-   ============================================================ */
-
 const UI = {
-
   _backHandler: null,
   _subTimers: [],
   _subLocked: false,
 
-  /* ---------- Phát hiện điện thoại ---------- */
-  // Mẹo kiểm thử: thêm ?device=mobile hoặc ?device=pc vào cuối địa chỉ trang
-  // để ép trang coi mình là điện thoại / máy tính.
   isMobileDevice() {
     const forced = new URLSearchParams(window.location.search).get('device');
     if (forced === 'mobile') return true;
@@ -23,17 +10,15 @@ const UI = {
 
     const ua = navigator.userAgent || '';
     const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle|BlackBerry|Opera Mini|IEMobile/i.test(ua);
-    // iPad mới tự xưng là Macintosh, nhưng có màn hình cảm ứng (Mac thật thì không)
+
     const iPadOS = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
-    // Thiết bị chỉ có cảm ứng, không có chuột
+
     const touchOnly = window.matchMedia &&
       window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
     return uaMobile || iPadOS || touchOnly;
   },
 
-  /* ---------- Nút Back + phím Esc ---------- */
-  // fn = hàm chạy khi bấm Back/Esc. Truyền null để ẩn nút Back.
   setBack(fn) {
     this._backHandler = fn || null;
     const btn = document.getElementById('back-btn');
@@ -41,25 +26,20 @@ const UI = {
   },
 
   _triggerBack() {
-    if (State.isLocked()) return;          // đang khóa tương tác thì bỏ qua
+    if (State.isLocked()) return;
     if (this._backHandler) this._backHandler();
   },
 
-  /* ---------- Phụ đề ----------
-     Hiện trong 2-4 giây tùy độ dài chữ (đã gồm 1 giây kéo dài thêm), rồi nhạt dần.
-     opts.lock: có khóa mọi tương tác (kể cả Back) trong lúc hiện không.
-                Mặc định: khóa ở tuyến EN, không khóa ở tuyến VI. */
   subtitle(text, opts) {
     const o = opts || {};
     const lock = (o.lock !== undefined) ? o.lock : (State.lang === 'en');
     const el = document.getElementById('subtitle');
 
-    // Nếu đang có phụ đề cũ: dọn sạch trước (và trả lại khóa của nó)
     this._clearSubtitle();
 
     el.textContent = text;
     el.style.transitionDuration = '250ms';
-    void el.offsetWidth;                   // ép trình duyệt cập nhật để hiệu ứng chạy
+    void el.offsetWidth;
     el.classList.add('show');
 
     if (lock) {
@@ -79,8 +59,6 @@ const UI = {
     }, hold + Config.SUBTITLE_FADE_MS));
   },
 
-  // Thời gian phụ đề đứng yên (chưa tính nhạt dần), có kéo dài thêm
-  // opts.totalMs (tùy chọn): ép TỔNG thời gian hiện (đã gồm nhạt dần) thay vì tính theo độ dài chữ
   _subtitleHold(text, opts) {
     if (opts && opts.totalMs) return Math.max(0, opts.totalMs - Config.SUBTITLE_FADE_MS);
     return Config.SUBTITLE_EXTRA_MS + Math.min(
@@ -89,7 +67,6 @@ const UI = {
     );
   },
 
-  // Tổng thời gian từ lúc phụ đề hiện đến lúc nhạt hẳn (để các cảnh khác biết đợi bao lâu)
   subtitleDuration(text) {
     return this._subtitleHold(text) + Config.SUBTITLE_FADE_MS;
   },
@@ -106,37 +83,28 @@ const UI = {
     }
   },
 
-  /* ---------- Chặn menu chuột phải và các thao tác chuột "linh tinh" ----------
-     Trình duyệt hiện menu (Back, Reload, Save as...) khi bấm chuột phải vào chỗ trống,
-     rất dễ bật ra khi spam chuột phải trong dò mìn. Ta chặn ở MỌI nơi trên trang.
-     Lưu ý: dò mìn vẫn cắm cờ bằng chuột phải được, vì nó đọc sự kiện mousedown chứ
-     không đọc sự kiện contextmenu. */
   blockBrowserMenus() {
     if (this._menusBlocked) return;
     this._menusBlocked = true;
     const stop = (e) => e.preventDefault();
 
-    // 1) Menu chuột phải (bắt ở giai đoạn "capture" nên chạy trước mọi thứ khác)
     document.addEventListener('contextmenu', stop, true);
     window.addEventListener('contextmenu', stop, true);
 
-    // 2) Phím mở menu: phím ContextMenu và Shift+F10
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) e.preventDefault();
     }, true);
 
-    // 3) Chuột giữa (cuộn tự động / mở link), kéo thả ảnh/chữ, bôi đen chữ bằng chuột
     document.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, true);
     document.addEventListener('auxclick', stop, true);
     document.addEventListener('dragstart', stop, true);
     document.addEventListener('selectstart', (e) => {
       const t = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target;
-      if (t && t.closest && t.closest('input')) return;     // ô nhập mã vẫn bôi đen được
+      if (t && t.closest && t.closest('input')) return;
       e.preventDefault();
     }, true);
   },
 
-  /* ---------- Khởi tạo (gắn sự kiện một lần duy nhất) ---------- */
   init() {
     document.getElementById('back-btn')
       .addEventListener('click', () => this._triggerBack());
@@ -147,17 +115,7 @@ const UI = {
   }
 };
 
-
-/* ============================================================
-   Scenes  -  Quản lý cảnh.
-   Mỗi cảnh là một object có enter(stage, ctx) và (tùy chọn) exit().
-   Scenes.go('tên') mờ dần cảnh cũ, đổi sang cảnh mới, rồi hiện dần.
-   Trong lúc chuyển, mọi tương tác bị khóa và lệnh go() thứ hai bị bỏ qua,
-   nên không thể chạy chuyển cảnh hai lần ngoài ý muốn.
-   ============================================================ */
-
 const Scenes = {
-
   _registry: {},
   current: null,
   busy: false,
@@ -166,7 +124,6 @@ const Scenes = {
     this._registry[name] = scene;
   },
 
-  // opts.instant = true: chuyển NGAY, không mờ dần (dùng cho jumpscare)
   go(name, ctx, opts) {
     if (this.busy) return;
     const next = this._registry[name];

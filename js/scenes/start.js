@@ -1,13 +1,6 @@
-/* ============================================================
-   scenes/start.js  -  Màn hình bắt đầu.
-   Hai lựa chọn: START và LANGUAGE (VI/EN).
-   Chọn EN mà chưa mở khóa thì hiện ô nhập mã.
-   ============================================================ */
-
 Scenes.register('start', {
-
   enter(stage) {
-    const gate = I18N.en.gate;   // ô nhập mã luôn bằng tiếng Anh
+    const gate = I18N.en.gate;
 
     stage.innerHTML = `
       <div class="start">
@@ -59,14 +52,13 @@ Scenes.register('start', {
       langBtn.setAttribute('aria-expanded', 'false');
     };
 
-    /* ----- Ô nhập mã ----- */
     const openGate = () => {
       menu.hidden = true;
       gateBox.hidden = false;
       gateMsg.textContent = '';
       gateInput.value = '';
       gateInput.focus();
-      UI.setBack(closeGate);            // Back / Esc để đóng ô nhập mã
+      UI.setBack(closeGate);
     };
 
     function closeGate() {
@@ -83,12 +75,11 @@ Scenes.register('start', {
         State.lang = 'en';
         closeGate();
       } else {
-        gateMsg.textContent = gate.wrong;   // nhập sai: báo lỗi, vẫn ở tuyến VI
+        gateMsg.textContent = gate.wrong;
         gateInput.select();
       }
     };
 
-    // Chỉ cho gõ chữ cái a-z, A-Z và số 0-9
     gateInput.addEventListener('input', () => {
       gateInput.value = gateInput.value.replace(/[^A-Za-z0-9]/g, '');
     });
@@ -97,7 +88,6 @@ Scenes.register('start', {
     });
     $('gate-ok').addEventListener('click', submitCode);
 
-    /* ----- Menu chính ----- */
     $('btn-start').addEventListener('click', () => Scenes.go('room'));
 
     langBtn.addEventListener('click', () => {

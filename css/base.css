@@ -1,7 +1,3 @@
-/* ============================================================
-   base.css  -  Giao diện nền: trắng, tối giản, chỉ đen và xám.
-   ============================================================ */
-
 :root {
   --ink: #111111;
   --ink-soft: #666666;
@@ -30,7 +26,6 @@ html, body {
   overflow: hidden;
 }
 
-/* ---------- Sân khấu: nơi các cảnh được vẽ ---------- */
 #stage {
   position: absolute;
   inset: 0;
@@ -39,7 +34,6 @@ html, body {
 }
 #stage.fading { opacity: 0; }
 
-/* ---------- Nút ---------- */
 .btn {
   font: inherit;
   font-size: 1.05rem;
@@ -59,7 +53,6 @@ html, body {
 .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .btn-small { min-width: 6rem; padding: 0.5em 1.2em; }
 
-/* ---------- Màn bắt đầu ---------- */
 .start {
   height: 100%;
   display: flex;
@@ -71,7 +64,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 1.1rem;
-  min-height: 15rem;   /* giữ chỗ để bố cục không nhảy khi mở menu ngôn ngữ */
+  min-height: 15rem;
   justify-content: center;
 }
 .menu {
@@ -82,7 +75,6 @@ html, body {
 }
 .lang-options { display: flex; gap: 0.8rem; }
 
-/* ---------- Ô nhập mã ---------- */
 .gate {
   display: flex;
   flex-direction: column;
@@ -107,7 +99,6 @@ html, body {
 .gate .btn { min-width: 0; padding: 0.55em 1.2em; }
 .gate-msg { min-height: 1.4em; margin: 0; color: var(--error); font-size: 0.95rem; }
 
-/* ---------- Nút Back ---------- */
 .back-btn {
   position: absolute;
   top: 1.2rem;
@@ -127,7 +118,6 @@ html, body {
 .back-btn:hover,
 .back-btn:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
 
-/* ---------- Lớp chặn tương tác (trong suốt) ---------- */
 .blocker {
   position: absolute;
   inset: 0;
@@ -135,7 +125,6 @@ html, body {
   background: transparent;
 }
 
-/* ---------- Phụ đề ---------- */
 .subtitle {
   position: absolute;
   left: 50%;
@@ -146,7 +135,7 @@ html, body {
   font-size: 1.2rem;
   line-height: 1.5;
   color: var(--ink);
-  background: var(--paper);      /* nền giấy phía sau chữ: đọc được trên cảnh tối */
+  background: var(--paper);
   border: 1.5px solid var(--ink);
   padding: 0.35em 0.9em;
   opacity: 0;
@@ -157,7 +146,6 @@ html, body {
 }
 .subtitle.show { opacity: 1; }
 
-/* ---------- Màn chặn điện thoại ---------- */
 .mobile-block {
   height: 100%;
   display: flex;
@@ -171,7 +159,6 @@ html, body {
 .mobile-block h1 { font-size: 1.5rem; font-weight: 600; margin: 0; }
 .mobile-block p { margin: 0; color: var(--ink-soft); line-height: 1.5; max-width: 22rem; }
 
-/* ---------- Cảnh tạm (giai đoạn 1) ---------- */
 .stub {
   height: 100%;
   display: flex;
@@ -184,7 +171,6 @@ html, body {
 }
 .stub p { margin: 0; color: var(--ink-soft); max-width: 30rem; line-height: 1.5; }
 
-/* Tôn trọng người dùng tắt hiệu ứng chuyển động */
 @media (prefers-reduced-motion: reduce) {
   :root { --fade: 1ms; }
 }
