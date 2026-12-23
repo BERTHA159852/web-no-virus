@@ -15,6 +15,42 @@ const VideoUI = {
 
     const SX = 20, SY = 20, SW = 480, SH = 270;
 
+    const srcOf = () => (State.lang === 'en' ? Config.VIDEO_EN_SRC : Config.VIDEO_VI_SRC) || '';
+    let vid = null, fo = null;
+
+    if (srcOf()) {
+      vid = document.createElement('video');
+      vid.className = 'video-el';
+      vid.preload = 'auto';
+      vid.playsInline = true;
+      vid.disablePictureInPicture = true;
+      vid.controls = false;
+      vid.src = srcOf();
+    }
+
+    const mount = () => {
+      fo = Draw.el('foreignObject', { x: SX, y: SY, width: SW, height: SH }, parts.grid);
+      fo.appendChild(vid);
+      vid.volume = Config.VIDEO_VOLUME;
+    };
+
+    const unmount = () => {
+      if (!vid) return;
+      vid.pause();
+      if (fo && fo.parentNode) fo.parentNode.removeChild(fo);
+      fo = null;
+    };
+
+    const playMedia = (onEnded, onFail) => {
+      let done = false;
+      const fin = (fn) => { if (done || S.disposed) return; done = true; fn(); };
+      if (vid.error) { fin(onFail); return; }
+      vid.addEventListener('ended', () => fin(onEnded));
+      vid.addEventListener('error', () => fin(onFail));
+      const p = vid.play();
+      if (p && p.catch) p.catch(() => fin(onFail));
+    };
+
     const showPlaceholder = () => {
       const lines = [];
       const line = (y, size, str) => {
@@ -31,8 +67,16 @@ const VideoUI = {
       S.playing = true;
       State.lock();
       S.locked = true;
-      showPlaceholder();
-      later(() => { if (onEnd) onEnd(); }, Config.VIDEO_PLACEHOLDER_MS);
+
+      const end = () => { if (onEnd) onEnd(); };
+      const fallback = () => {
+        showPlaceholder();
+        later(end, Config.VIDEO_PLACEHOLDER_MS);
+      };
+
+      if (!vid) { fallback(); return; }
+      mount();
+      playMedia(end, () => { unmount(); fallback(); });
     };
 
     const glitch = (texts, done) => {
@@ -80,15 +124,34 @@ const VideoUI = {
 
       UI.subtitle(I18N.en.sub.finished);
 
-      const texts = showPlaceholder();
-      later(() => {
-        glitch(texts, () => {
-          S.broken = true;
+      const afterGlitch = () => {
+        S.broken = true;
+        later(() => UI.subtitle(I18N.en.sub.thatAll, { totalMs: Config.EN_THAT_ALL_MS }), Config.EN_THAT_ALL_AT_MS);
+        later(() => { if (onEnd) onEnd(); }, Config.EN_BLACK_HOLD_MS);
+      };
 
-          later(() => UI.subtitle(I18N.en.sub.thatAll, { totalMs: Config.EN_THAT_ALL_MS }), Config.EN_THAT_ALL_AT_MS);
-          later(() => { if (onEnd) onEnd(); }, Config.EN_BLACK_HOLD_MS);
-        });
-      }, Config.EN_VIDEO_PLAY_MS);
+      const placeholder = () => {
+        const texts = showPlaceholder();
+        later(() => glitch(texts, afterGlitch), Config.EN_VIDEO_PLAY_MS);
+      };
+
+      if (!vid) { placeholder(); return; }
+
+      let glitched = false;
+      const go = () => {
+        if (glitched || S.disposed) return;
+        glitched = true;
+        glitch([], () => { unmount(); afterGlitch(); });
+      };
+
+      mount();
+      playMedia(go, () => {
+        if (glitched) return;
+        glitched = true;
+        unmount();
+        placeholder();
+      });
+      if (typeof Config.EN_VIDEO_GLITCH_AT_MS === 'number') later(go, Config.EN_VIDEO_GLITCH_AT_MS);
     };
 
     btn.addEventListener('click', () => {
@@ -103,6 +166,7 @@ const VideoUI = {
       ready: ready,
       dispose() {
         S.disposed = true;
+        if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
         S.timers.forEach(clearTimeout);
         S.timers = [];
         if (S.locked) { S.locked = false; State.unlock(); }

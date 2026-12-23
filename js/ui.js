@@ -38,6 +38,7 @@ const UI = {
     this._clearSubtitle();
 
     el.textContent = text;
+    Voice.say(text);
     el.style.transitionDuration = '250ms';
     void el.offsetWidth;
     el.classList.add('show');
@@ -61,6 +62,10 @@ const UI = {
 
   _subtitleHold(text, opts) {
     if (opts && opts.totalMs) return Math.max(0, opts.totalMs - Config.SUBTITLE_FADE_MS);
+    const forced = Voice.totalOverrideMs(text);
+    if (forced !== null) return Math.max(0, forced - Config.SUBTITLE_FADE_MS);
+    const voiced = Voice.voiceMs(text);
+    if (voiced !== null) return Math.max(Config.SUBTITLE_MIN_MS, voiced);
     return Config.SUBTITLE_EXTRA_MS + Math.min(
       Config.SUBTITLE_MAX_MS,
       Math.max(Config.SUBTITLE_MIN_MS, 700 + text.length * Config.SUBTITLE_MS_PER_CHAR)

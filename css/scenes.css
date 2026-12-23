@@ -180,6 +180,8 @@ input { -webkit-user-select: text; user-select: text; }
 
 .art .c-btn-red.pressed { fill: #8e2318; stroke-width: 3px; }
 
+.art .video-el { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
 .art .c-video-text { fill: var(--screen-text); font-family: 'Courier New', monospace; }
 
 .jumpscare {

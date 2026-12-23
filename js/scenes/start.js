@@ -73,6 +73,7 @@ Scenes.register('start', {
       if (gateInput.value === Config.EN_ACCESS_CODE) {
         State.enUnlocked = true;
         State.lang = 'en';
+        Voice.preload();
         closeGate();
       } else {
         gateMsg.textContent = gate.wrong;
@@ -106,6 +107,7 @@ Scenes.register('start', {
         refreshLangLabel();
       } else if (State.enUnlocked) {
         State.lang = 'en';
+        Voice.preload();
         closeLangMenu();
         refreshLangLabel();
       } else {
