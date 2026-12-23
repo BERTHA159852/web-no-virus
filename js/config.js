@@ -11,7 +11,7 @@ const Config = {
 
   CODE_MAX_LENGTH: 8,
 
-  MORE_INFO_LABEL: 'After the end?...',
+  MORE_INFO_LABEL: 'After the end?... | Untitled',
   MORE_INFO_URL: 'https://bertha.gitbook.io/untitled',
 
   USELESS_VI_START: 0,
@@ -46,6 +46,8 @@ const Config = {
   VOICE_DIR: 'assets/audio/en/',
   VOICE_EXT: 'mp3',
   VOICE_VOLUME: 1,
+  VOICE_RETRIES: 3,
+  VOICE_PRELOAD_GAP_MS: 250,
   VOICE_DELAY_MS: 150,
   SUBTITLE_VOICE_PAD_MS: 700,
   SUBTITLE_MS_BY_ID: {},
