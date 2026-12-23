@@ -57,7 +57,7 @@ const Config = {
   VOICE_TTS_VOICE: '',
 
   VIDEO_VI_SRC: 'assets/video/vi.mp4',
-  VIDEO_EN_SRC: 'assets/video/en.mp4',
+  VIDEO_EN_SRC: 'assets/video/vi.mp4',
   VIDEO_VOLUME: 1,
   EN_VIDEO_GLITCH_AT_MS: null
 };
