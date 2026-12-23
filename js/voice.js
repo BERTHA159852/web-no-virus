@@ -44,7 +44,15 @@ const Voice = {
     a.addEventListener('loadedmetadata', () => {
       if (isFinite(a.duration) && a.duration > 0) this._ms[id] = Math.round(a.duration * 1000);
     });
-    a.addEventListener('error', () => { this._bad[id] = true; });
+    let tries = 0;
+    a.addEventListener('error', () => {
+      if (tries < Config.VOICE_RETRIES) {
+        tries++;
+        setTimeout(() => { a.src = this._file(id) + '?r=' + tries; }, 700 * tries);
+      } else {
+        this._bad[id] = true;
+      }
+    });
     a.src = this._file(id);
     this._audio[id] = a;
     return a;
@@ -53,7 +61,9 @@ const Voice = {
   preload() {
     if (!Config.VOICE_ENABLED) return;
     this._build();
-    Object.keys(this._ids).forEach((id) => this._get(id));
+    Object.keys(this._ids).forEach((id, i) => {
+      setTimeout(() => this._get(id), i * Config.VOICE_PRELOAD_GAP_MS);
+    });
   },
 
   voiceMs(text) {
